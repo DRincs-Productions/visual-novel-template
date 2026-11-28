@@ -3,6 +3,7 @@ import { DialoguesControls } from "@/components/menus/settings/dialogues-control
 import { ControlsListSettingsPage } from "@/components/menus/settings/menus/controls";
 import { DiagnosticsSettingsPage } from "@/components/menus/settings/menus/diagnostics";
 import { HistoryListSettingsPage } from "@/components/menus/settings/menus/history";
+import { ModsSettingsPage } from "@/components/menus/settings/menus/mods";
 import { SaveLoadSettingsPage } from "@/components/menus/settings/menus/save-load";
 import { QuickMenus } from "@/components/menus/settings/quick-menus";
 import { SoundControls } from "@/components/menus/settings/sound-controls";
@@ -20,11 +21,26 @@ import { Dialog, FullscreenDialogContent } from "@/components/ui/fullscreen-dial
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { useSearchParamState, useSetSearchParamState } from "@/lib/hooks/navigation-hooks";
+import { useQueryModsAvailable } from "@/lib/query/mods-query";
 import { ArrowLeftIcon } from "lucide-react";
 import { Fragment } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
-type SettingsTabPath = "menus/controls" | "menus/history" | "menus/save-load" | "menus/diagnostics";
+type SettingsTabPath =
+    | "menus/controls"
+    | "menus/history"
+    | "menus/save-load"
+    | "menus/diagnostics"
+    | "menus/mods";
+
+const SETTINGS_TABS: Record<SettingsTabPath, { id: string; label: (t: TFunction) => string }> = {
+    "menus/controls": { id: "menus-controls", label: (t) => t("hotkeys_menu") },
+    "menus/history": { id: "menus-history", label: (t) => t("history") },
+    "menus/save-load": { id: "menus-save-load", label: (t) => `${t("save")}/${t("load")}` },
+    "menus/diagnostics": { id: "menus-diagnostics", label: (t) => t("diagnostics") },
+    "menus/mods": { id: "menus-mods", label: (t) => t("mods_dlc") },
+};
 
 type BreadcrumbEntry = {
     id: string;
@@ -36,11 +52,9 @@ export function Settings() {
     const currentTab = useSearchParamState<string>("settings_tab");
     const setSettingsTab = useSetSearchParamState<string>("settings_tab");
 
+    const { data: modsAvailable } = useQueryModsAvailable();
     const normalizedTab: SettingsTabPath | undefined =
-        currentTab === "menus/controls" ||
-        currentTab === "menus/history" ||
-        currentTab === "menus/save-load" ||
-        currentTab === "menus/diagnostics"
+        currentTab && currentTab in SETTINGS_TABS && (currentTab !== "menus/mods" || modsAvailable)
             ? (currentTab as SettingsTabPath)
             : undefined;
 
@@ -53,33 +67,12 @@ export function Settings() {
             return [{ id: "home", label: t("home") }];
         }
 
-        const trail: BreadcrumbEntry[] = [{ id: "home", label: t("home") }];
-        if (
-            normalizedTab === "menus/controls" ||
-            normalizedTab === "menus/history" ||
-            normalizedTab === "menus/save-load" ||
-            normalizedTab === "menus/diagnostics"
-        ) {
-            trail.push({ id: "menus", label: t("menus") });
-            trail.push({
-                id:
-                    normalizedTab === "menus/controls"
-                        ? "menus-controls"
-                        : normalizedTab === "menus/history"
-                          ? "menus-history"
-                          : normalizedTab === "menus/save-load"
-                            ? "menus-save-load"
-                            : "menus-diagnostics",
-                label:
-                    normalizedTab === "menus/controls"
-                        ? t("hotkeys_menu")
-                        : normalizedTab === "menus/history"
-                          ? t("history")
-                          : normalizedTab === "menus/save-load"
-                            ? `${t("save")}/${t("load")}`
-                            : t("diagnostics"),
-            });
-        }
+        const tab = SETTINGS_TABS[normalizedTab];
+        const trail: BreadcrumbEntry[] = [
+            { id: "home", label: t("home") },
+            { id: "menus", label: t("menus") },
+            { id: tab.id, label: tab.label(t) },
+        ];
         return trail;
     })();
 
@@ -116,12 +109,7 @@ export function Settings() {
         </Breadcrumb>
     );
 
-    if (
-        normalizedTab === "menus/controls" ||
-        normalizedTab === "menus/history" ||
-        normalizedTab === "menus/save-load" ||
-        normalizedTab === "menus/diagnostics"
-    ) {
+    if (normalizedTab) {
         return (
             <>
                 <div className="border-b px-4 py-3">
@@ -139,6 +127,7 @@ export function Settings() {
                 {normalizedTab === "menus/history" ? <HistoryListSettingsPage /> : null}
                 {normalizedTab === "menus/save-load" ? <SaveLoadSettingsPage /> : null}
                 {normalizedTab === "menus/diagnostics" ? <DiagnosticsSettingsPage /> : null}
+                {normalizedTab === "menus/mods" ? <ModsSettingsPage /> : null}
             </>
         );
     }

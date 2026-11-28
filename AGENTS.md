@@ -11,6 +11,8 @@ Consult the official Pixi’VN documentation when implementing or changing engin
 
 ## Project structure
 
+- `src/pixi-vn.d.ts`: game-specific Pixi?VN type extensions.
+
 Application code lives in `src/`.
 
 - `src/assets/`: game assets such as images, audio, and video. Follow the asset manifest and loading system already in place; when adding or moving assets, update the required manifests or configuration.
@@ -58,6 +60,7 @@ The `.vscode/` directory contains formatting settings, recommended extensions, t
 - For UI made of elements that are not drawings coming from media (text, buttons, layouts, menus, dialogs, forms), always use **React** (with the existing shadcn/ui components when suitable).
 - For images (assets), use **PixiJS** (`pixi.js`) directly. Do not use Pixi’VN for UI: Pixi’VN is for the narrative canvas, while UI rendering with PixiJS must go through `pixi.js` itself.
 - If `pixi.js` is used directly and is not yet a direct dependency of the project, add it to `package.json` first, before writing code that imports it.
+- For UI design, polish, and motion, use the **`pixi-vn-ui`** skill (how UI layers sit on top of the Pixi’VN canvas) together with the **Emil Kowalski** skills (`emil-design-eng` and its animation skills) and **`impeccable`** (layout, typography, color, UX review, accessibility) when they are available.
 
 ## Verification and tools
 
@@ -76,6 +79,10 @@ Skills are reference tools, not required repository dependencies; their availabi
 ## Distribution
 
 The game is intended to be distributed through **Roves**. See the [Roves documentation](https://roves.pixi-vn.com/) for up-to-date instructions on preparing and publishing the project.
+
+To build a distribution locally, or simply to test a packaged build, use the `roves` CLI (`@drincs/roves-cli`) if it is installed (check with `roves --help`): build the web game first with the build script in `package.json`, then package the output with `roves`. Refer to the `roves` skill for the commands and options (desktop, Steam, Android, iOS, icons); to play-test or debug a packaged build, use the `roves-playtest` and `roves-diagnostics` skills.
+
+Settings has a **DLC & Mods** page (`src/components/menus/settings/menus/mods.tsx`, data in `src/lib/query/mods-query.ts`). It is shown only when `mods.isAvailable()` from `@drincs/roves-api/mods` is true (the Roves desktop player, never the web or mobile): official DLC first, always on, then mods with an on/off switch. Choices are saved by the player and apply at the next launch, so the page offers a restart through `relaunch()`. For making DLC and mods, see the `roves-mods` skill and <https://roves.pixi-vn.com/docs/integrations/mods-dlc>.
 
 Releases are built by `.github/workflows/release.yml` (desktop, desktop + Steam, and mobile). To generate a release, create and push a tag matching `v*` (for example `git tag v1.0.0 && git push origin v1.0.0`). The workflow builds the game and attaches the bundles to the GitHub release with that tag.
 
