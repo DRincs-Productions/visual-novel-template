@@ -186,6 +186,22 @@
     "offline_description": "The game is paused until a stable connection is available again.",
     "offline_checking": "Checking connection…",
     "offline_hint": "Check your network and try again.",
-    "offline_retry": "Retry now"
+    "offline_retry": "Retry now",
+    "mods_dlc": "DLC & Mods",
+    "dlc": "DLC",
+    "mods": "Mods",
+    "included": "Included",
+    "no_dlc": "No DLC installed.",
+    "no_mods": "No mods installed.",
+    "mods_not_supported": "This game does not allow mods.",
+    "mods_install_hint": "Put mods in the \"mods\" folder next to the game. Changes apply the next time the game starts.",
+    "mods_guide": "How to make DLC and mods",
+    "mods_restart_required": "Restart the game to apply your changes.",
+    "restart_now": "Restart now",
+    "mods_restart_confirm": "The game will close and start again. Unsaved progress will be lost.",
+    "mods_incompatible": "Not compatible",
+    "mods_enabled_next_launch": "On at next launch",
+    "mods_disabled_next_launch": "Off at next launch",
+    "mods_dlc_only_hint": "Official DLC included with the game."
   }
 }

@@ -4,6 +4,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
 import { useSetSearchParamState } from "@/lib/hooks/navigation-hooks";
 import { useQuit } from "@/lib/hooks/quit-hooks";
+import { useQueryModsAvailable } from "@/lib/query/mods-query";
 import { Game } from "@drincs/pixi-vn";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
@@ -11,6 +12,7 @@ import {
     HistoryIcon,
     LogOutIcon,
     PowerIcon,
+    PuzzleIcon,
     SaveIcon,
     StethoscopeIcon,
 } from "lucide-react";
@@ -27,6 +29,7 @@ export function QuickMenus() {
                 <SaveLoadMenuButton />
                 <OpenControlsListSettingButton />
                 <OpenDiagnosticsSettingButton />
+                <OpenModsSettingButton />
             </div>
             {isInGame && <Separator />}
             {isInGame && <ReturnMainMenuButton />}
@@ -78,6 +81,30 @@ export function OpenDiagnosticsSettingButton() {
             <KbdGroup className="ml-auto">
                 <Kbd>F8</Kbd>
             </KbdGroup>
+        </Button>
+    );
+}
+
+/** DLC & Mods page: only inside a Roves player that handles add-ons, never on the web. */
+export function OpenModsSettingButton() {
+    const { t } = useTranslation(["ui"]);
+    const { data: available } = useQueryModsAvailable();
+    const setSettingsOpen = useSetSearchParamState<boolean>("settings");
+    const setSettingsTab = useSetSearchParamState<string>("settings_tab");
+
+    if (!available) return null;
+
+    return (
+        <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => {
+                setSettingsOpen(true);
+                setSettingsTab("menus/mods");
+            }}
+        >
+            <PuzzleIcon />
+            {t("mods_dlc")}
         </Button>
     );
 }
