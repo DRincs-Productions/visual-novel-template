@@ -7,15 +7,15 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
-    "preview": "npm run build:fast && vite preview",
+    "preview": "vite build && vite preview",
     "build": "tsc -b && vite build",
     "build:fast": "vite build",
-    "prebuild": "npm run icon",
+    "prebuild": "pwa-assets-generator",
     "icon": "pwa-assets-generator",
     "lint": "biome lint",
     "check": "biome check",
     "format": "biome format --write",
-    "ui:reinit": "npx shadcn@latest init -f -b base --reinstall && npm run format"
+    "ui:reinit": "shadcn init -f -b base --reinstall && biome format --write"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
