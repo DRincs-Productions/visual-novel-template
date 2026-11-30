@@ -24,10 +24,9 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - name: Reinstall shadcn preset
         run: npx shadcn@latest init --preset b1sS6c7oO --base base --template vite --reinstall --force -y
-      - name: npm install and ci and build
+      - name: npm install and build
         run: |
           npm install
-          npm ci
           npm run build
       - name: Archive Build
         if: matrix.node-version == 'latest'
