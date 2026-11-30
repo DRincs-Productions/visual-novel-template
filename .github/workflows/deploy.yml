@@ -48,6 +48,8 @@ jobs:
         with:
           name: dist
           path: dist
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
       - name: Deploy
         uses: cloudflare/wrangler-action@v3
         with:
