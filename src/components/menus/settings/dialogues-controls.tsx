@@ -94,17 +94,32 @@ export function AutoForwardToggle() {
 export function SkipToggle() {
     const { t } = useTranslation(["ui"]);
     const enabled = useSelector(SkipSettings.store, (state) => state.enabled);
+    const onlyCompleted = useSelector(SkipSettings.store, (state) => state.onlyCompleted);
 
     return (
-        <div className="flex items-center justify-between gap-4 rounded-md border p-3">
-            <div className="flex-1">
-                <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium leading-none">{t("skip")}</p>
-                    <Kbd>Space</Kbd>
+        <div className="flex flex-col gap-3 rounded-md border p-3">
+            <div className="flex items-center justify-between gap-4">
+                <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium leading-none">{t("skip")}</p>
+                        <Kbd>Space</Kbd>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">{t("skip_description")}</p>
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">{t("skip_description")}</p>
+                <Switch checked={enabled} onCheckedChange={SkipSettings.setEnabled} />
             </div>
-            <Switch checked={enabled} onCheckedChange={SkipSettings.setEnabled} />
+            <div className="flex items-center justify-between gap-4 border-t pt-3">
+                <div className="flex-1">
+                    <p className="text-sm font-medium leading-none">{t("skip_only_completed")}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                        {t("skip_only_completed_description")}
+                    </p>
+                </div>
+                <Switch
+                    checked={!onlyCompleted}
+                    onCheckedChange={(v) => SkipSettings.setOnlyCompleted(!v)}
+                />
+            </div>
         </div>
     );
 }
