@@ -304,7 +304,15 @@ export function useSkipAutoDetector() {
     }, [goNext]);
     useEffect(() => {
         if (skipEnabled && !hasOpenMenu) {
-            const id = setInterval(() => savedGoNext.current(), SKIP_DELAY);
+            const id = setInterval(() => {
+                if (
+                    SkipSettings.store.state.onlyCompleted &&
+                    !narration.queries.isCurrentLabelAlreadyCompleted
+                ) {
+                    return;
+                }
+                savedGoNext.current();
+            }, SKIP_DELAY);
             return () => clearInterval(id);
         }
     }, [skipEnabled, hasOpenMenu]);

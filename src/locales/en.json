@@ -139,6 +139,8 @@
     "skip_hold_space_description": "Hold Space to enable skip mode.",
     "skip_release_description": "Release Enter to disable skip mode and continue.",
     "skip_release_space_description": "Release Space to disable skip mode and continue.",
+    "skip_only_completed": "Skip unread scenes too",
+    "skip_only_completed_description": "By default skip only advances through scenes you have already completed. Enable to skip everything.",
     "skip_description": "Automatically advance through already-read dialogues.",
     "solid_color": "Solid Color",
     "solid_color_description": "Choose the solid color for the theme. It can be black or white and will be contrasting with the primary color. So if the primary color is dark, the solid color will be white, and a the other way around.",
