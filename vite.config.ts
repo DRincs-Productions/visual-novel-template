@@ -111,8 +111,8 @@ export default defineConfig(({ mode }) => ({
     build: {
         rollupOptions: {
             // Libraries that must run as a single instance get their own entry chunk, named
-            // after the package without its scope and with its public API kept, so Roves mods
-            // and DLC can import the game's very copy (see the roves-mods skill). Do not split
+            // after the package without its scope and with its public API kept, so that, where
+            // possible, mods can import the game's very copy and extend the game. Do not split
             // them with `manualChunks`: such a chunk only exports minified internal names.
             input: {
                 index: "index.html",
