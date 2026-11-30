@@ -22,12 +22,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Remove lockfile (test a clean npm install)
+        run: rm -f bun.lock bun.lockb
       - name: Reinstall shadcn preset
         run: npx shadcn@latest init --preset b1sS6c7oO --base base --template vite --reinstall --force -y
-      - name: npm install and build
-        run: |
-          npm install
-          npm run build
+      - name: Install dependencies
+        run: npm install
+      - name: Build
+        run: npm run build
       - name: Archive Build
         if: matrix.node-version == 'latest'
         uses: actions/upload-artifact@v4
