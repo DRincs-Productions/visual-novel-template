@@ -110,14 +110,18 @@ export default defineConfig(({ mode }) => ({
     },
     build: {
         rollupOptions: {
-            output: {
-                manualChunks(id) {
-                    if (id.includes("tone")) return "tone";
-                    if (id.includes("pixi.js")) return "pixi.js";
-                    if (id.includes("motion")) return "motion";
-                    if (id.includes("@drincs/pixi-vn")) return "pixi-vn";
-                },
+            // Libraries that must run as a single instance get their own entry chunk, named
+            // after the package without its scope and with its public API kept, so Roves mods
+            // and DLC can import the game's very copy (see the roves-mods skill). Do not split
+            // them with `manualChunks`: such a chunk only exports minified internal names.
+            input: {
+                index: "index.html",
+                "pixi.js": "pixi.js",
+                "pixi-vn": "@drincs/pixi-vn",
+                tone: "tone",
+                motion: "motion",
             },
+            preserveEntrySignatures: "strict",
         },
     },
 

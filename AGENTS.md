@@ -146,4 +146,3 @@ To include the library in the final installer you need to tell Tauri to bundle i
 ```
 
 Tauri v2 merges the matching file into `tauri.conf.json` automatically at build time. Create only the files for the platforms you want to distribute on — one, two, or all three.
-
