@@ -1,0 +1,41 @@
+# Store text files with LF and check them out with LF on every OS, whatever the local
+# core.autocrlf setting, so formatters (Biome expects LF) and shell scripts behave the same
+# on Windows, macOS and Linux.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never convert line endings or show text diffs.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.bmp binary
+*.ico binary
+*.icns binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.m4a binary
+*.aac binary
+*.flac binary
+*.mp4 binary
+*.webm binary
+*.mov binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.zip binary
+*.gz binary
+*.pdf binary
+*.skel binary
+*.moc3 binary
+*.exe binary
+*.dll binary

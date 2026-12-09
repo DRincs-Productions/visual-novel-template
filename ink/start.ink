@@ -4,7 +4,7 @@
 
 # show image bg bg01-hallway
 # play sound sfx_whoosh delay 0.1
-# show imagecontainer james [m01-body m01-eyes-smile m01-mouth-neutral01] xAlign 0.5 yAlign 1 with movein direction right ease circInOut type spring
+# show imagecontainer james [m01-body m01-eyes-smile m01-mouth-neutral01] xAlign 0.5 yAlign 1 with movein direction right spring \{ "stiffness": 100, "damping": 10 \}
 james: You're my roommate's replacement, huh?
 # play sound bgm_cheerful channel bgm loop true
 # show imagecontainer james [m01-body m01-eyes-grin m01-mouth-smile01]
@@ -40,8 +40,8 @@ james: I know you're both watching, come on out already!
 
 # play sound sfx_whoosh delay 0.1
 # show imagecontainer james [m01-body m01-eyes-annoy m01-mouth-annoy00]
-# show imagecontainer sly [fm01-body fm01-eyes-wow fm01-mouth-soft01] xAlign 0.2 yAlign 1 with movein direction right ease anticipate
-# show imagecontainer steph [fm02-body fm02-eyes-nervous fm02-mouth-nervous00] xAlign 0.8 yAlign 1 with movein direction left ease easeInOut
+# show imagecontainer sly [fm01-body fm01-eyes-wow fm01-mouth-soft01] xAlign 0.2 yAlign 1 with movein direction right ease inOutBack
+# show imagecontainer steph [fm02-body fm02-eyes-nervous fm02-mouth-nervous00] xAlign 0.8 yAlign 1 with movein direction left ease inOut
 sly: I just wanted to see what the new guy was like.
 # show imagecontainer sly [fm01-body fm01-eyes-upset fm01-mouth-smile01]
 <><span class="inline-block animate-bounce animate-duration-700">Hey</span>, you, [mc]- be nice to our little brother,
@@ -177,7 +177,7 @@ steph: [sly]!
 # show imagecontainer sly [fm01-body fm01-eyes-smile fm01-mouth-smile00]
 # show imagecontainer steph [fm02-body fm02-eyes-upset fm02-mouth-nervous00]
 # play sound sfx_whoosh delay 0.1
-# remove image steph with moveout direction left ease easeInOut
+# remove image steph with moveout direction left ease inOut
 [steph_fullname] goes through the opposite door,
 # play sound sfx_whoosh delay 0.1
 <- animation_01
@@ -201,9 +201,9 @@ steph: Oh! You gotta take in your luggage!
 # pause all sounds
 # show imagecontainer steph [fm02-body fm02-eyes-smile fm02-mouth-smile00]
 # play sound sfx_whoosh delay 0.1
-# remove image james with moveout direction right ease circInOut type spring duration 0.5 delay 0.05
-# remove image sly with moveout direction right ease anticipate duration 0.5
-# remove image steph with moveout direction left ease easeInOut duration 0.5 delay 0.1
+# remove image james with moveout direction right spring \{ "bounce": 0.25, "duration": 0.5 \} delay 0.05
+# remove image sly with moveout direction right ease inOutBack duration 0.5
+# remove image steph with moveout direction left ease inOut duration 0.5 delay 0.1
 
 You want continue to the next part?<># continue
 * [Yes, I want to continue]
