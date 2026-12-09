@@ -16,7 +16,9 @@ function toRovesKey(id: number): string {
 }
 
 function fromRovesKey(key: string): number {
-    return key.startsWith("quicksave-") ? -(Number(key.slice("quicksave-".length)) + 2) : Number(key);
+    return key.startsWith("quicksave-")
+        ? -(Number(key.slice("quicksave-".length)) + 2)
+        : Number(key);
 }
 
 export namespace roves {

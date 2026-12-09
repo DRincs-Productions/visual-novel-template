@@ -77,7 +77,7 @@ To build a distribution locally, or simply to test a packaged build, use the `ro
 
 Settings has a **DLC & Mods** page (`src/components/menus/settings/menus/mods.tsx`, data in `src/lib/query/mods-query.ts`). It is shown only when `mods.isAvailable()` from `@drincs/roves-api/mods` is true (the Roves desktop player, never the web or mobile): official DLC first, always on, then mods with an on/off switch. Choices are saved by the player and apply at the next launch, so the page offers a restart through `relaunch()`. For making DLC and mods, see the `roves-mods` skill and https://roves.pixi-vn.com/docs/integrations/mods-dlc.
 
-`vite.config.ts` builds `pixi.js`, `@drincs/pixi-vn`, `tone` and `motion` as their own entry chunks (`build.rollupOptions.input`, `preserveEntrySignatures: "strict"`) so mods and DLC import the game's very copy: keep those libraries in `dependencies` and never move them to `manualChunks`, whose chunks export only minified names.
+`vite.config.ts` builds `pixi.js`, `@drincs/pixi-vn`, `tone` and `animejs` as their own entry chunks (`build.rollupOptions.input`, `preserveEntrySignatures: "strict"`) so mods and DLC import the game's very copy: keep those libraries in `dependencies` and never move them to `manualChunks`, whose chunks export only minified names.
 
 Releases are built by `.github/workflows/release.yml` (desktop, desktop + Steam, and mobile). To generate a release, create and push a tag matching `v*` (for example `git tag v1.0.0 && git push origin v1.0.0`). The workflow builds the game and attaches the bundles to the GitHub release with that tag.
 
@@ -92,4 +92,3 @@ The packages produced by `release.yml` are **not signed**: Android is a debug `.
 - **Desktop (Windows/macOS)**: `roves-action` does not sign them. Sign the files afterwards with your own certificates (Windows code-signing certificate; Apple Developer ID plus notarization for macOS), or accept the OS security warnings.
 
 Never commit keystores, certificates, passwords, or provisioning profiles: use GitHub secrets only. See the `roves-action` inputs in the [Roves documentation](https://roves.pixi-vn.com/docs/action) for the up-to-date list.
-

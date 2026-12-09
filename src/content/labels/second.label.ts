@@ -1,13 +1,12 @@
 import { james, mc, sly, steph, steph_fullname } from "@/content/characters";
 import {
-    moveIn,
     narration,
     newLabel,
     showImageContainer,
-    showWithFade,
     sound,
     Text,
     TextStyle,
+    transitions,
 } from "@drincs/pixi-vn";
 
 export const secondPart = newLabel("second_part", [
@@ -31,36 +30,36 @@ export const secondPart = newLabel("second_part", [
             text: t(`(A few minutes later...)`),
             style: skewStyle,
         });
-        await showWithFade("bg", text);
+        await transitions.showWithFade("bg", text);
         text.align = 0.5;
     },
     async () => {
         sound.resumeAll();
-        await showWithFade("bg", "bg02-dorm");
+        await transitions.showWithFade("bg", "bg02-dorm");
         await sound.play("sfx_whoosh", { delay: 0.4 });
-        await moveIn(
+        await transitions.moveIn(
             "james",
             {
                 value: ["m01-body", "m01-eyes-smile", "m01-mouth-smile00"],
                 options: { xAlign: 0.5, yAlign: 1 },
             },
-            { direction: "right", ease: "circInOut", type: "spring", delay: 0.3 },
+            { direction: "right", spring: { stiffness: 100, damping: 10 }, delay: 0.3 },
         );
-        await moveIn(
+        await transitions.moveIn(
             "sly",
             {
                 value: ["fm01-body", "fm01-eyes-smile", "fm01-mouth-serious00"],
                 options: { xAlign: 0.2, yAlign: 1 },
             },
-            { direction: "right", ease: "anticipate", delay: 0.3 },
+            { direction: "right", ease: "inOutBack", delay: 0.3 },
         );
-        await moveIn(
+        await transitions.moveIn(
             "steph",
             {
                 value: ["fm02-body", "fm02-eyes-wow", "fm02-mouth-nervous00"],
                 options: { xAlign: 0.8, yAlign: 1 },
             },
-            { direction: "left", ease: "easeInOut", delay: 0.3 },
+            { direction: "left", ease: "inOut", delay: 0.3 },
         );
         narration.dialogue = `She enters my room before I'VE even had a chance to.`;
     },

@@ -123,7 +123,7 @@ export default defineConfig(({ mode }) => ({
                 "pixi.js": "pixi.js",
                 "pixi-vn": "@drincs/pixi-vn",
                 tone: "tone",
-                motion: "motion",
+                animejs: "animejs",
             },
             preserveEntrySignatures: "strict",
         },

@@ -2,8 +2,6 @@ import { BGM_CHANNEL_NAME } from "@/constants";
 import { james, mc, sly, steph, steph_fullname } from "@/content/characters";
 import {
     Assets,
-    moveIn,
-    moveOut,
     narration,
     newChoiceOption,
     newCloseChoiceOption,
@@ -11,6 +9,7 @@ import {
     showImage,
     showImageContainer,
     sound,
+    transitions,
 } from "@drincs/pixi-vn";
 
 export const startLabel = newLabel(
@@ -19,13 +18,13 @@ export const startLabel = newLabel(
         async () => {
             await showImage("bg", "bg01-hallway");
             await sound.play("sfx_whoosh", { delay: 0.1 });
-            await moveIn(
+            await transitions.moveIn(
                 "james",
                 {
                     value: ["m01-body", "m01-eyes-smile", "m01-mouth-neutral01"],
                     options: { xAlign: 0.5, yAlign: 1 },
                 },
-                { direction: "right", ease: "circInOut", type: "spring" },
+                { direction: "right", spring: { stiffness: 100, damping: 10 } },
             );
             narration.dialogue = {
                 character: james,
@@ -48,11 +47,11 @@ export const startLabel = newLabel(
             narration.dialogue = `He thrusts out his hand.`;
         },
         async () => {
-            narration.requestInput({ type: "string" }, "Peter");
+            narration.input.request({ type: "string" }, "Peter");
             narration.dialogue = `What is your name?`;
         },
         async () => {
-            mc.name = narration.inputValue as string;
+            mc.name = narration.input.value as string;
             await showImageContainer("james", ["m01-body", "m01-eyes-grin", "m01-mouth-smile01"]);
             narration.dialogue = { character: james, text: `${james.name}!` };
         },
@@ -99,21 +98,21 @@ export const startLabel = newLabel(
         async () => {
             await showImageContainer("james", ["m01-body", "m01-eyes-annoy", "m01-mouth-annoy00"]);
             await sound.play("sfx_whoosh", { delay: 0.1 });
-            await moveIn(
+            await transitions.moveIn(
                 "sly",
                 {
                     value: ["fm01-body", "fm01-eyes-wow", "fm01-mouth-soft01"],
                     options: { xAlign: 0.2, yAlign: 1 },
                 },
-                { direction: "right", ease: "anticipate" },
+                { direction: "right", ease: "inOutBack" },
             );
-            await moveIn(
+            await transitions.moveIn(
                 "steph",
                 {
                     value: ["fm02-body", "fm02-eyes-nervous", "fm02-mouth-nervous00"],
                     options: { xAlign: 0.8, yAlign: 1 },
                 },
-                { direction: "left", ease: "easeInOut" },
+                { direction: "left", ease: "inOut" },
             );
             narration.dialogue = {
                 character: sly,
@@ -480,7 +479,7 @@ export const startLabel = newLabel(
                 "fm02-mouth-nervous00",
             ]);
             await sound.play("sfx_whoosh", { delay: 0.1 });
-            moveOut("steph", { direction: "left", ease: "easeInOut" });
+            transitions.moveOut("steph", { direction: "left", ease: "inOut" });
             narration.dialogue = `${steph_fullname} goes through the opposite door,`;
         },
         async (props) => {
@@ -542,15 +541,18 @@ export const startLabel = newLabel(
                 "fm02-mouth-smile00",
             ]);
             await sound.play("sfx_whoosh", { delay: 0.1 });
-            moveOut("james", {
+            transitions.moveOut("james", {
                 direction: "right",
-                ease: "circInOut",
-                type: "spring",
-                duration: 0.5,
+                spring: { bounce: 0.25, duration: 0.5 },
                 delay: 0.05,
             });
-            moveOut("sly", { direction: "right", ease: "anticipate", duration: 0.5 });
-            moveOut("steph", { direction: "left", ease: "easeInOut", duration: 0.5, delay: 0.1 });
+            transitions.moveOut("sly", { direction: "right", ease: "inOutBack", duration: 0.5 });
+            transitions.moveOut("steph", {
+                direction: "left",
+                ease: "inOut",
+                duration: 0.5,
+                delay: 0.1,
+            });
             narration.dialogue = `You want continue to the next part?`;
             narration.choices = [
                 newChoiceOption("Yes, I want to continue", "second_part", {}, { type: "jump" }),

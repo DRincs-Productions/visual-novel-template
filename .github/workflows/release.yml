@@ -1,4 +1,4 @@
-name: 'Release (Roves)'
+name: "Release (Roves)"
 
 # Builds the game with https://roves.pixi-vn.com/docs/action and attaches
 # desktop, desktop + Steam and mobile bundles to a single GitHub release.
@@ -6,7 +6,7 @@ name: 'Release (Roves)'
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
   workflow_dispatch:
 
 env:
@@ -22,7 +22,7 @@ jobs:
       - name: setup node
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
 
       - name: install dependencies
         run: npm i
@@ -92,9 +92,9 @@ jobs:
         with:
           content-dir: dist
           artifact-name: game-${{ matrix.os }}-installer
-          msi: 'true'
-          dmg: 'true'
-          deb: 'true'
+          msi: "true"
+          dmg: "true"
+          deb: "true"
           package-name: game
           package-version: ${{ github.ref_name }}
 
@@ -134,7 +134,7 @@ jobs:
         with:
           content-dir: dist
           artifact-name: game-${{ matrix.os }}-steam
-          features: 'steam'
+          features: "steam"
 
       - name: upload to release
         shell: bash
@@ -157,8 +157,8 @@ jobs:
       - name: setup Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'zulu'
-          java-version: '17'
+          distribution: "zulu"
+          java-version: "17"
 
       - name: build Android bundle
         id: android
@@ -166,8 +166,8 @@ jobs:
         with:
           content-dir: dist
           artifact-name: game-android
-          advanced-mode: 'true'
-          android: 'true'
+          advanced-mode: "true"
+          android: "true"
 
       # A bare .apk is what people actually sideload, so upload it instead of the zip
       - name: upload to release
@@ -201,8 +201,8 @@ jobs:
         with:
           content-dir: dist
           artifact-name: game-ios
-          ios: 'true'
-          advanced-mode: 'true'
+          ios: "true"
+          advanced-mode: "true"
 
       - name: upload to release
         run: gh release upload "$TAG" "${{ steps.ios.outputs.archive-path }}" --clobber
