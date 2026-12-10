@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/@animatorkit/editor/editor.config.schema.json",
+  "scan": {
+    "roots": ["src"],
+    "exclude": ["dist", "assets"]
+  }
+}

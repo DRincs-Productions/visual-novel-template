@@ -2,14 +2,11 @@ import { Input } from "@/components/ui/input";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { getHotkeyParts, getHotkeyText } from "@/lib/utils/hotkey-utility";
 import { type HotkeyRegistrationView, useHotkeyRegistrations } from "@tanstack/react-hotkeys";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-
-function splitHotkey(hotkey: string) {
-    return hotkey.split("+").filter(Boolean);
-}
 
 function isRegistrationEnabled(registration: HotkeyRegistrationView) {
     return registration.options.enabled !== false;
@@ -21,7 +18,7 @@ function isRegistrationEnabled(registration: HotkeyRegistrationView) {
  * so there is no write→read→re-render loop.
  */
 export function ControlsListSettingsPage() {
-    const { hotkeys } = useHotkeyRegistrations();
+    const hotkeys = useHotkeyRegistrations();
     const [searchString, setSearchString] = useState("");
     const { t } = useTranslation(["ui"]);
 
@@ -34,7 +31,7 @@ export function ControlsListSettingsPage() {
                 }
                 const name = registration.options.meta?.name?.toLowerCase() ?? "";
                 const description = registration.options.meta?.description?.toLowerCase() ?? "";
-                const value = registration.hotkey.toLowerCase();
+                const value = getHotkeyText(registration).toLowerCase();
                 return (
                     name.includes(normalizedSearch) ||
                     description.includes(normalizedSearch) ||
@@ -42,8 +39,8 @@ export function ControlsListSettingsPage() {
                 );
             })
             .sort((a, b) => {
-                const aName = a.options.meta?.name ?? a.hotkey;
-                const bName = b.options.meta?.name ?? b.hotkey;
+                const aName = a.options.meta?.name ?? getHotkeyText(a);
+                const bName = b.options.meta?.name ?? getHotkeyText(b);
                 return aName.localeCompare(bName);
             });
     }, [hotkeys, normalizedSearch]);
@@ -67,7 +64,8 @@ export function ControlsListSettingsPage() {
             <ScrollArea className="flex-1 min-h-0">
                 <div className="p-4 space-y-2">
                     {hotkeyRows.map((registration) => {
-                        const label = registration.options.meta?.name ?? registration.hotkey;
+                        const label =
+                            registration.options.meta?.name ?? getHotkeyText(registration);
                         const description =
                             registration.options.meta?.description ??
                             t("hotkeys_menu_no_description");
@@ -83,7 +81,7 @@ export function ControlsListSettingsPage() {
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
                                     <KbdGroup>
-                                        {splitHotkey(registration.hotkey).map((part) => (
+                                        {getHotkeyParts(registration).map((part) => (
                                             <Kbd key={`${registration.id}-${part}`}>{part}</Kbd>
                                         ))}
                                     </KbdGroup>

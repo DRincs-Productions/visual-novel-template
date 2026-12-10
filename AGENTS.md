@@ -61,6 +61,10 @@ Available scripts are defined in `package.json`. This template includes commands
 
 When available, use the **Chrome DevTools MCP server** to run or inspect the game in a browser, check console errors, and verify visible behavior. If it is unavailable, use the project’s local commands and clearly state any checks that could not be performed.
 
+### Anime.js editor
+
+`vite dev` loads the [Anime.js editor](https://animejs.com/editor) (`@animatorkit/editor`), so in the browser the game runs inside an iframe. The editor lists only animations with a literal `id`, such as `canvas.animate("james", { x: 300, id: "james x" })`; read `node_modules/@animatorkit/editor/docs/agents.md` before writing animations for it. Keep `optimizeDeps.include: ["animejs"]` in `vite.config.ts`, and never modify the installed package (its license forbids it).
+
 ## Recommended skills
 
 Use the Pixi’VN skills available in the working environment when relevant. Choose the skill for the area being changed: project setup, narration, characters, canvas and transitions, assets, UI, audio, storage, saves, or history.
