@@ -1,4 +1,5 @@
 import { AssetPack } from "@assetpack/core";
+import animeEditor from "@animatorkit/editor/vite";
 import type { AssetsManifest } from "@drincs/pixi-vn/pixi.js";
 import { vitePluginPixivn } from "@drincs/pixi-vn/vite";
 import tailwindcss from "@tailwindcss/vite";
@@ -32,6 +33,8 @@ export default defineConfig(({ mode }) => ({
             },
         }),
         mode !== "production" && devtools(),
+        // Anime.js editor (https://animejs.com/editor): loaded only by `vite dev`, never in builds.
+        mode !== "production" && animeEditor(),
         tanstackRouter({ target: "react", autoCodeSplitting: true }),
         react(),
         tailwindcss(),
@@ -103,6 +106,11 @@ export default defineConfig(({ mode }) => ({
         tsconfigPaths: true,
         preserveSymlinks: true,
     },
+    optimizeDeps: {
+        // Pre-bundle Anime.js on its own, so `@drincs/pixi-vn` and the Anime.js editor share
+        // the same instance in `vite dev` (the editor only sees animations of its own instance).
+        include: ["animejs"],
+    },
     define: {
         __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
         __APP_NAME__: JSON.stringify(process.env.npm_package_name),
@@ -119,7 +127,7 @@ export default defineConfig(({ mode }) => ({
                 "pixi.js": "pixi.js",
                 "pixi-vn": "@drincs/pixi-vn",
                 tone: "tone",
-                motion: "motion",
+                animejs: "animejs",
             },
             preserveEntrySignatures: "strict",
         },

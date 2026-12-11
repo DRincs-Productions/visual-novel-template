@@ -61,6 +61,10 @@ Available scripts are defined in `package.json`. This template includes commands
 
 When available, use the **Chrome DevTools MCP server** to run or inspect the game in a browser, check console errors, and verify visible behavior. If it is unavailable, use the project’s local commands and clearly state any checks that could not be performed.
 
+### Anime.js editor
+
+`vite dev` loads the [Anime.js editor](https://animejs.com/editor) (`@animatorkit/editor`), so in the browser the game runs inside an iframe. The editor lists only animations with a literal `id`, such as `canvas.animate("james", { x: 300, id: "james x" })`; read `node_modules/@animatorkit/editor/docs/agents.md` before writing animations for it. Keep `optimizeDeps.include: ["animejs"]` in `vite.config.ts`, and never modify the installed package (its license forbids it).
+
 ## Recommended skills
 
 Use the Pixi’VN skills available in the working environment when relevant. Choose the skill for the area being changed: project setup, narration, characters, canvas and transitions, assets, UI, audio, storage, saves, or history.
@@ -73,11 +77,7 @@ Skills are reference tools, not required repository dependencies; their availabi
 
 The game is a **Tauri**-only desktop/mobile app (see `src-tauri/`). See the [Tauri documentation](https://tauri.app/) for instructions on building and publishing the project
 
-`vite.config.ts` builds `pixi.js`, `@drincs/pixi-vn`, `tone` and `motion` as their own entry chunks (`build.rollupOptions.input`, `preserveEntrySignatures: "strict"`) so that, where possible, mods can import the game's very copy and extend the game. This template has no mods page of its own: keep those libraries in `dependencies` and never move them to `manualChunks`, whose chunks export only minified names.
-
-Releases are built by `.github/workflows/desktop.yml` (Windows, macOS, Linux) and `.github/workflows/mobile.yml` (Android, iOS). Both start when a tag matching `v*` is pushed. To generate a release, create and push a tag (for example `git tag v1.0.0 && git push origin v1.0.0`); the workflows build the game with `tauri-action`/the Tauri CLI and attach the bundles to the GitHub release with that tag.
-
-If an AI agent creates and pushes the tag, once it is pushed it must send the developer, in the chat, the link to the workflow runs and to the release (for example `https://github.com/<owner>/<repo>/actions` and `https://github.com/<owner>/<repo>/releases/tag/<tag>`, with the real owner, repository and tag; `gh run list` and `gh release view <tag> --json url` can help find them), so the developer can reach the release without searching for it.
+If an AI agent creates and pushes the tag, once it is pushed it must send the developer, in the chat, the link to the workflow run and to the release (for example `https://github.com/<owner>/<repo>/actions` and `https://github.com/<owner>/<repo>/releases/tag/<tag>`, with the real owner, repository and tag; `gh run list` and `gh release view <tag> --json url` can help find them), so the developer can reach the release without searching for it.
 
 ### Signing for a real release
 

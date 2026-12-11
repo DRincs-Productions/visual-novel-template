@@ -18,21 +18,21 @@ export default class Character extends CharacterStoredClass implements Character
         return this.getStorageProperty<string>("name") || this.defaultName || this.id;
     }
     set name(value: string | undefined) {
-        this.setStorageProperty<string>("name", value);
+        this.setStorageProperty("name", value);
     }
     private defaultSurname?: string;
     get surname(): string | undefined {
         return this.getStorageProperty<string>("surname") || this.defaultSurname;
     }
     set surname(value: string | undefined) {
-        this.setStorageProperty<string>("surname", value);
+        this.setStorageProperty("surname", value);
     }
     private defaultAge?: number | undefined;
     get age(): number | undefined {
         return this.getStorageProperty<number>("age") || this.defaultAge;
     }
     set age(value: number | undefined) {
-        this.setStorageProperty<number>("age", value);
+        this.setStorageProperty("age", value);
     }
     readonly icon?: string;
     readonly color?: string | undefined;
