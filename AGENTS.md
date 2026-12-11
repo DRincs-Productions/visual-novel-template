@@ -77,8 +77,6 @@ Skills are reference tools, not required repository dependencies; their availabi
 
 The game is a **Tauri**-only desktop/mobile app (see `src-tauri/`). See the [Tauri documentation](https://tauri.app/) for instructions on building and publishing the project
 
-If an AI agent creates and pushes the tag, once it is pushed it must send the developer, in the chat, the link to the workflow run and to the release (for example `https://github.com/<owner>/<repo>/actions` and `https://github.com/<owner>/<repo>/releases/tag/<tag>`, with the real owner, repository and tag; `gh run list` and `gh release view <tag> --json url` can help find them), so the developer can reach the release without searching for it.
-
 ### Signing for a real release
 
 The packages produced by these workflows are **not signed**: Android is a debug `.apk`, iOS is built without code signing (not installable on a device), and desktop installers carry no code-signing certificate. They are fine for testing, but before a real release to players the packages must be properly signed. Follow the Tauri guides for each platform (<https://tauri.app/distribute/sign/android/>, `/ios/`, `/windows/`, `/macos/`) and keep every secret in GitHub secrets, never in the repository.
