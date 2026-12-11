@@ -12,6 +12,11 @@ import "@/styles.css";
 import { Assets, canvas, Container, drawCanvasErrorHandler, Game, sound } from "@drincs/pixi-vn";
 import { createRoot } from "react-dom/client";
 
+if (import.meta.env.DEV) {
+    // Anime.js editor (`vite dev` only): start hidden, show it with Ctrl + ; or from the devtools.
+    import("@/lib/dev/anime-editor").then(({ hideAnimeEditorAtStart }) => hideAnimeEditorAtStart());
+}
+
 // Canvas setup with PIXI
 const body = document.body;
 if (!body) {

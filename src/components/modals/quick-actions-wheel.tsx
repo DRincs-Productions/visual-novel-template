@@ -1,6 +1,11 @@
 import { QuickActionsWheelState } from "@/lib/stores/quick-actions-wheel-store";
 import { cn } from "@/lib/utils";
-import { getHotkeyManager, toHotkeyRegistrationView } from "@tanstack/hotkeys";
+import { getHotkeyText } from "@/lib/utils/hotkey-utility";
+import {
+    getHotkeyManager,
+    type ParsedHotkeyChord,
+    toHotkeyRegistrationView,
+} from "@tanstack/hotkeys";
 import type { HotkeyRegistrationView } from "@tanstack/react-hotkeys";
 import { useSelector } from "@tanstack/react-store";
 import { type MouseEvent, useMemo, useRef, useState } from "react";
@@ -9,27 +14,36 @@ import { useTranslation } from "react-i18next";
 function dispatchKeyboardEvent(
     target: HTMLElement | Document | Window,
     type: "keydown" | "keyup",
-    registration: HotkeyRegistrationView,
+    chord: ParsedHotkeyChord,
 ) {
-    const { parsedHotkey } = registration;
     target.dispatchEvent(
         new KeyboardEvent(type, {
-            key: parsedHotkey.key,
-            ctrlKey: parsedHotkey.ctrl,
-            shiftKey: parsedHotkey.shift,
-            altKey: parsedHotkey.alt,
-            metaKey: parsedHotkey.meta,
+            key: chord.key,
+            code: chord.code,
+            ctrlKey: chord.ctrl,
+            shiftKey: chord.shift,
+            altKey: chord.alt,
+            metaKey: chord.meta,
             bubbles: true,
             cancelable: true,
         }),
     );
 }
 
+/**
+ * Presses and releases the keys of a registration, as the keyboard would, so an action bound to the
+ * key press also gets its release (such as "hold to skip"). An action bound to the release gets
+ * only the release. A sequence goes through each of its steps.
+ */
 function triggerRegistration(registration: HotkeyRegistrationView) {
     const eventType = registration.options.eventType ?? "keydown";
-    dispatchKeyboardEvent(registration.target, eventType, registration);
-    if (eventType === "keydown") {
-        dispatchKeyboardEvent(registration.target, "keyup", registration);
+    const chords =
+        registration.kind === "sequence" ? registration.parsedSequence : [registration.parsedChord];
+    for (const chord of chords) {
+        dispatchKeyboardEvent(registration.target, eventType, chord);
+        if (eventType === "keydown") {
+            dispatchKeyboardEvent(registration.target, "keyup", chord);
+        }
     }
 }
 
@@ -80,9 +94,9 @@ function buildWheelItems(hotkeys: HotkeyRegistrationView[]): WheelActionItem[] {
     return Array.from(grouped.values())
         .map((group) => {
             const registration = group.find((item) => item.options.enabled !== false) ?? group[0];
-            const label = registration.options.meta?.name ?? registration.hotkey;
+            const label = registration.options.meta?.name ?? getHotkeyText(registration);
             const description = registration.options.meta?.description ?? "";
-            const hotkeyLabel = Array.from(new Set(group.map((item) => item.hotkey))).join(" OR ");
+            const hotkeyLabel = Array.from(new Set(group.map(getHotkeyText))).join(" OR ");
 
             return {
                 id: `group:${group
