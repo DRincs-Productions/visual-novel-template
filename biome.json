@@ -59,6 +59,13 @@
       "lineWidth": 80
     }
   },
+  "yaml": {
+    "formatter": {
+      "enabled": true,
+      "indentWidth": 2,
+      "lineWidth": 80
+    }
+  },
   "assist": {
     "enabled": true,
     "actions": {
