@@ -25,7 +25,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@drincs/pixi-vn": "^1.10.3",
-    "@drincs/pixi-vn-ink": "^1.4.2",
+    "@drincs/pixi-vn-ink": "^1.5.1",
     "@pixi/devtools": "^2.0.1",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/hotkeys": "latest",
