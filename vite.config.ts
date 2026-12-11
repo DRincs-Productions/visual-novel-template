@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin, type ResolvedConfig } from "vite";
+import { defineConfig, type Plugin, type ResolvedConfig, type UserConfig } from "vite";
 import { checker } from "vite-plugin-checker";
 import { VitePWA } from "vite-plugin-pwa";
 import vitePackageJson from "vite/package.json";
@@ -23,7 +23,7 @@ const CACHED_EXTERNAL_HOSTNAMES: string[] = ["raw.githubusercontent.com"];
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
-export default defineConfig(async ({ command, isPreview, mode }) => ({
+export default defineConfig(async ({ command, isPreview, mode }): Promise<UserConfig> => ({
     plugins: [
         assetpackPlugin(),
         checker({
