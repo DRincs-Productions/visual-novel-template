@@ -21,16 +21,24 @@ import assetPackConfig from "./.assetpack.ts";
  */
 const CACHED_EXTERNAL_HOSTNAMES: string[] = ["raw.githubusercontent.com"];
 
+const typeChecker = checker({
+    typescript: { tsconfigPath: "tsconfig.app.json" },
+});
+// Ink generates label IDs in buildStart before TypeScript can check their use.
+if (typeof typeChecker.buildStart === "function") {
+    typeChecker.buildStart = {
+        order: "post",
+        sequential: true,
+        handler: typeChecker.buildStart,
+    };
+}
+
 // https://vite.dev/config/
 export default defineConfig(
     async ({ command, isPreview, mode }): Promise<UserConfig> => ({
         plugins: [
             assetpackPlugin(),
-            checker({
-                typescript: {
-                    tsconfigPath: "tsconfig.app.json",
-                },
-            }),
+            typeChecker,
             mode !== "production" && devtools(),
             // Anime.js editor (https://animejs.com/editor): loaded only by `vite dev`, never in builds.
             command === "serve" &&
@@ -55,6 +63,7 @@ export default defineConfig(
                 },
             }),
             vitePluginInk({
+                animatorKit: true,
                 inkGlob: "./ink/**/*.ink",
                 inkJsonOutputPattern: "./public/ink-json/[path][name].gen.json",
                 inkJsonManifestPath: "./src/assets/ink-manifest.gen.json",
