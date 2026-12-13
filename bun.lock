@@ -8,7 +8,7 @@
         "@base-ui/react": "^1.9.0",
         "@drincs/pixi-vn": "^1.10.4",
         "@drincs/pixi-vn-ink": "^1.6.0",
-        "@drincs/roves-api": "^0.12.0",
+        "@drincs/roves-api": "latest",
         "@pixi/devtools": "^2.0.1",
         "@tailwindcss/vite": "^4.3.3",
         "@tanstack/hotkeys": "latest",
@@ -311,7 +311,7 @@
 
     "@drincs/pixi-vn-json": ["@drincs/pixi-vn-json@1.18.0", "", { "peerDependencies": { "@drincs/pixi-vn": ">=1.10.4", "zod": ">=4.4.0" } }, "sha512-unT6OLdJOsprjFEJujV8Osw3DQGbUUmRXUs0s4LnKCE1xakTj9mNObDDMw8K191zJbyiM+9QYE3l+WhBU20C1g=="],
 
-    "@drincs/roves-api": ["@drincs/roves-api@0.12.0", "", {}, "sha512-xJCFjLHR1s4Fqe5zgA6NyZ5yuBWpX7TrGUHA+ITM8iRzLmm6ScRIhxkimHN1HTaKoPDFI9tfuxm503kM4mDW1Q=="],
+    "@drincs/roves-api": ["@drincs/roves-api@0.12.1", "", {}, "sha512-f0d2zL1yUt/lmOtmbOFN4WAtAfoGNs3e/BxD+hWkOYWKH6ASOjnmLVDFGJ5I8tJvDGxhwKHeE3Tlkvu3Fqd4XQ=="],
 
     "@emnapi/core": ["@emnapi/core@1.11.3", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.3", "tslib": "^2.4.0" } }, "sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg=="],
 

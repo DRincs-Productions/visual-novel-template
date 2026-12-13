@@ -21,7 +21,7 @@
     "@base-ui/react": "^1.9.0",
     "@drincs/pixi-vn": "^1.10.4",
     "@drincs/pixi-vn-ink": "^1.6.0",
-    "@drincs/roves-api": "^0.12.0",
+    "@drincs/roves-api": "latest",
     "@pixi/devtools": "^2.0.1",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/hotkeys": "latest",
