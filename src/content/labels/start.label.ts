@@ -19,10 +19,12 @@ export const startLabel = newLabel(
             await showImage("bg", "bg01-hallway");
             await sound.play("sfx_whoosh", { delay: 0.1 });
             await transitions.moveIn(
-                "james",
                 {
-                    value: ["m01-body", "m01-eyes-smile", "m01-mouth-neutral01"],
-                    options: { xAlign: 0.5, yAlign: 1 },
+                    alias: "james",
+                    component: {
+                        value: ["m01-body", "m01-eyes-smile", "m01-mouth-neutral01"],
+                        options: { xAlign: 0.5, yAlign: 1 },
+                    },
                 },
                 { direction: "right", spring: { stiffness: 100, damping: 10 } },
             );
@@ -99,18 +101,22 @@ export const startLabel = newLabel(
             await showImageContainer("james", ["m01-body", "m01-eyes-annoy", "m01-mouth-annoy00"]);
             await sound.play("sfx_whoosh", { delay: 0.1 });
             await transitions.moveIn(
-                "sly",
                 {
-                    value: ["fm01-body", "fm01-eyes-wow", "fm01-mouth-soft01"],
-                    options: { xAlign: 0.2, yAlign: 1 },
+                    alias: "sly",
+                    component: {
+                        value: ["fm01-body", "fm01-eyes-wow", "fm01-mouth-soft01"],
+                        options: { xAlign: 0.2, yAlign: 1 },
+                    },
                 },
                 { direction: "right", ease: "inOutBack" },
             );
             await transitions.moveIn(
-                "steph",
                 {
-                    value: ["fm02-body", "fm02-eyes-nervous", "fm02-mouth-nervous00"],
-                    options: { xAlign: 0.8, yAlign: 1 },
+                    alias: "steph",
+                    component: {
+                        value: ["fm02-body", "fm02-eyes-nervous", "fm02-mouth-nervous00"],
+                        options: { xAlign: 0.8, yAlign: 1 },
+                    },
                 },
                 { direction: "left", ease: "inOut" },
             );
