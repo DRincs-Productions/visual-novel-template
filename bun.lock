@@ -7,7 +7,7 @@
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@drincs/pixi-vn": "^1.10.4",
-        "@drincs/pixi-vn-ink": "^1.6.0",
+        "@drincs/pixi-vn-ink": "^1.6.1",
         "@drincs/roves-api": "latest",
         "@pixi/devtools": "^2.0.1",
         "@tailwindcss/vite": "^4.3.3",
@@ -307,7 +307,7 @@
 
     "@drincs/pixi-vn": ["@drincs/pixi-vn@1.10.4", "", { "dependencies": { "tinyglobby": "^0.2.16" }, "peerDependencies": { "@pixi/devtools": ">=2.0.1", "animejs": ">=5.0.0", "motion": ">=12.38.0", "pixi-filters": ">=6.1.0", "pixi.js": ">=8.17.0", "tone": ">=15.1.0", "vite": ">=5.0.0" }, "optionalPeers": ["motion", "vite"] }, "sha512-EsC5qDeuriH5FwPOrz2huB2iVxXwXBXp+PsfffOr2H/NE6vRAtLY5HYRcuBUnVT9QglnwhKZoUxwMnFmA5lMtA=="],
 
-    "@drincs/pixi-vn-ink": ["@drincs/pixi-vn-ink@1.6.0", "", { "dependencies": { "@drincs/pixi-vn-json": "^1.18.0" }, "peerDependencies": { "@drincs/pixi-vn": ">=1.10.4", "vite": "*", "zod": ">=4.4.0" }, "optionalPeers": ["vite"] }, "sha512-9R5uUgaIYi/jmWnunbR4v+tn778bulfK745Xz1FLNwCvp67XblAD0dNBSzf5gIDGpeEl6GW+7D1Jcs0ElwBOtA=="],
+    "@drincs/pixi-vn-ink": ["@drincs/pixi-vn-ink@1.6.1", "", { "dependencies": { "@drincs/pixi-vn-json": "^1.18.0" }, "peerDependencies": { "@drincs/pixi-vn": ">=1.10.4", "vite": "*", "zod": ">=4.4.0" }, "optionalPeers": ["vite"] }, "sha512-zwIotBoPQ34MGTBLfuKSWHYZ1HvJI5NOvecWLMX7CUETvKAXm2B5k7+8BnuBjTPqubU3Z2vnyrcwPOqzB28VCw=="],
 
     "@drincs/pixi-vn-json": ["@drincs/pixi-vn-json@1.18.0", "", { "peerDependencies": { "@drincs/pixi-vn": ">=1.10.4", "zod": ">=4.4.0" } }, "sha512-unT6OLdJOsprjFEJujV8Osw3DQGbUUmRXUs0s4LnKCE1xakTj9mNObDDMw8K191zJbyiM+9QYE3l+WhBU20C1g=="],
 
