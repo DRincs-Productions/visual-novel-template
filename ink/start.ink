@@ -180,8 +180,7 @@ steph: [sly]!
 # remove image steph with moveout direction left ease inOut
 [steph_fullname] goes through the opposite door,
 # play sound sfx_whoosh delay 0.1
-<- animation_01
-<>and returns with a HUGE tinfoil-covered platter.
+<>and returns with a HUGE tinfoil-covered platter. <- animation_01
 
 # show imagecontainer james [m01-body m01-eyes-concern m01-mouth-smile01]
 # show imagecontainer sly [fm01-body fm01-eyes-smile fm01-mouth-serious00]
