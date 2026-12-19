@@ -5,7 +5,7 @@
 // the `splash` input of the release workflow the game starts with the plain Roves screen.
 // Docs: https://roves.pixi-vn.com/docs/roves-api/splash
 import { defineSplash } from "@drincs/roves-api/splash";
-import iconUrl from "./icon.svg";
+import iconUrl from "./icon.webp";
 import logoUrl from "./logo.png";
 
 /** Same colour as the Roves startup screen, so the hand-off does not flash. */
@@ -39,24 +39,18 @@ export default defineSplash({
                     align-items: center;
                     gap: 4vmin;
                 }
-                img, canvas { display: block; opacity: 0; user-select: none; }
+                img { display: block; opacity: 0; user-select: none; }
                 .icon { width: 30vmin; height: 30vmin; }
                 .logo { width: 52vmin; height: auto; }
             </style>
             <div class="stage"></div>`;
-        const icon = Object.assign(document.createElement("canvas"), { className: "icon" });
+        const icon = Object.assign(new Image(), { className: "icon", src: iconUrl, alt: "" });
         const logo = Object.assign(new Image(), { className: "logo", src: logoUrl, alt: "" });
         ctx.root.querySelector(".stage")?.append(icon, logo);
         const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        // While the Roves screen still covers the loading: draw the icon once into a canvas.
-        // icon.svg holds ~150,000 paths; as an <img> Chromium rasterizes it again during the
-        // animation, which blocks the frames. A canvas is a plain bitmap, cheap to animate.
-        const size = Math.round(icon.getBoundingClientRect().width * devicePixelRatio);
-        const source = Object.assign(new Image(), { src: iconUrl });
-        await Promise.all([source.decode(), logo.decode()]).catch(() => undefined);
-        icon.width = icon.height = size;
-        icon.getContext("2d")?.drawImage(source, 0, 0, size, size);
+        // Decode the images while the Roves screen still covers the loading.
+        await Promise.all([icon.decode(), logo.decode()]).catch(() => undefined);
         await ctx.gameLoaded;
         // Resolves once the native screen is gone: the animation is seen from its start.
         await ctx.native.release();

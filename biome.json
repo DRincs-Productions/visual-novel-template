@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!!**/dist", "!!**/*.gen*", "!!splash/icon.svg"]
+    "includes": ["**", "!!**/dist", "!!**/*.gen*"]
   },
   "formatter": {
     "enabled": true,
