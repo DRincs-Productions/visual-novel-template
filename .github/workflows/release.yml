@@ -72,6 +72,18 @@ jobs:
             os: linux
     runs-on: ${{ matrix.platform }}
     steps:
+      # The custom startup screen (splash/splash.ts) is bundled from the project sources,
+      # with @drincs/roves-api from node_modules.
+      - uses: actions/checkout@v4
+
+      - name: setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: install dependencies
+        run: npm i
+
       - uses: actions/download-artifact@v4
         with:
           name: web-dist
@@ -83,6 +95,7 @@ jobs:
         uses: DRincs-Productions/roves-action@v1
         with:
           content-dir: dist
+          splash: splash/splash.ts
           artifact-name: game-${{ matrix.os }}-portable
 
       # Installer (msi / dmg / deb, only the one matching the runner is applied)
@@ -91,6 +104,7 @@ jobs:
         uses: DRincs-Productions/roves-action@v1
         with:
           content-dir: dist
+          splash: splash/splash.ts
           artifact-name: game-${{ matrix.os }}-installer
           msi: "true"
           dmg: "true"
@@ -123,6 +137,18 @@ jobs:
             os: linux
     runs-on: ${{ matrix.platform }}
     steps:
+      # The custom startup screen (splash/splash.ts) is bundled from the project sources,
+      # with @drincs/roves-api from node_modules.
+      - uses: actions/checkout@v4
+
+      - name: setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: install dependencies
+        run: npm i
+
       - uses: actions/download-artifact@v4
         with:
           name: web-dist
@@ -133,6 +159,7 @@ jobs:
         uses: DRincs-Productions/roves-action@v1
         with:
           content-dir: dist
+          splash: splash/splash.ts
           artifact-name: game-${{ matrix.os }}-steam
           features: "steam"
 
