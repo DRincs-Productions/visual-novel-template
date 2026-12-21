@@ -40,23 +40,20 @@ declare module "@drincs/pixi-vn" {
     interface CharacterInterface {
         /**
          * The name of the character.
-         * If you set undefined, it will return the default name.
          */
         name: string;
         /**
          * The surname of the character.
-         * If you set undefined, it will return the default surname.
          */
         surname?: string;
         /**
          * The age of the character.
-         * If you set undefined, it will return the default age.
          */
         age?: number;
         /**
          * The icon of the character.
          */
-        readonly icon?: string;
+        readonly icon?: AssetAliasIdType;
         /**
          * The color of the character.
          */
