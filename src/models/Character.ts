@@ -11,7 +11,7 @@ export default class Character extends CharacterStoredClass implements Character
      */
     constructor(
         id: string | { id: string; emotion: string },
-        props: Partial<Omit<CharacterInterface, "id">>,
+        props: Omit<CharacterInterface, "id">,
     ) {
         super(typeof id === "string" ? id : id.id, typeof id === "string" ? "" : id.emotion);
         this.defaultName = props.name;
