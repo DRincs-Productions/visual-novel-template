@@ -145,9 +145,7 @@ export function useQueryNarrativeHistory({ searchString }: { searchString?: stri
                 if (typeof character === "string") {
                     characterName = t(character);
                 } else {
-                    characterName = character?.name
-                        ? character.name + (character.surname ? ` ${character.surname}` : "")
-                        : undefined;
+                    characterName = character?.name || undefined;
                     icon = character?.icon;
                 }
                 let text = step.dialogue?.text;
