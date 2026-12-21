@@ -1,4 +1,5 @@
-import { james, mc, sly, steph, steph_fullname } from "@/content/characters";
+import { steph_fullname } from "@/constants";
+import { james, mc, sly, steph } from "@/content/characters";
 import {
     narration,
     newLabel,

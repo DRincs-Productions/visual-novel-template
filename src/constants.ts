@@ -16,3 +16,5 @@ export const NARRATION_DATA_USE_QUERY_KEY = "NARRATION_DATA_USE_QUERY_KEY";
 
 /** Text-shadow that outlines text with black so it remains legible over any image or canvas background. */
 export const overlayTextShadowClass = "[text-shadow:0_0_3px_black,0_0_6px_black]";
+
+export const steph_fullname = "Stephanie";
