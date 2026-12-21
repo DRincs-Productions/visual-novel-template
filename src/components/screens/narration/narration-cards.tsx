@@ -14,7 +14,7 @@ import { MarkdownTypewriter } from "markdown-typewriter/react";
 export function NarrationCards() {
     const { data: { character } = {} } = useQueryDialogue();
     const paragraphRef = useRef<HTMLDivElement>(null);
-    const characterName = `${character?.name || ""} ${character?.surname || ""}`.trim();
+    const characterName = character?.name || "";
     const { handlePointerDown, handlePointerCancel, handlePointerUp } =
         useNarrationPointerHandlers();
 
