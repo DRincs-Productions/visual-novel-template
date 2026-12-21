@@ -1,5 +1,5 @@
-import { BGM_CHANNEL_NAME } from "@/constants";
-import { james, mc, sly, steph, steph_fullname } from "@/content/characters";
+import { BGM_CHANNEL_NAME, steph_fullname } from "@/constants";
+import { james, mc, sly, steph } from "@/content/characters";
 import {
     Assets,
     narration,
