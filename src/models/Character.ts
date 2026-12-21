@@ -1,11 +1,18 @@
-import { type CharacterInterface, CharacterStoredClass } from "@drincs/pixi-vn";
+import {
+    type AssetAliasIdType,
+    type CharacterInterface,
+    CharacterStoredClass,
+} from "@drincs/pixi-vn";
 
 export default class Character extends CharacterStoredClass implements CharacterInterface {
     /**
      * @param id The id of the character.
      * @param props The properties of the character.
      */
-    constructor(id: string | { id: string; emotion: string }, props: Partial<Omit<CharacterInterface, "id">>) {
+    constructor(
+        id: string | { id: string; emotion: string },
+        props: Partial<Omit<CharacterInterface, "id">>,
+    ) {
         super(typeof id === "string" ? id : id.id, typeof id === "string" ? "" : id.emotion);
         this.defaultName = props.name;
         this.defaultSurname = props.surname;
@@ -34,6 +41,6 @@ export default class Character extends CharacterStoredClass implements Character
     set age(value: number | undefined) {
         this.setStorageProperty("age", value);
     }
-    readonly icon?: string;
+    readonly icon?: AssetAliasIdType;
     readonly color?: string | undefined;
 }
