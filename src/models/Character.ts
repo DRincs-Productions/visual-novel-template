@@ -5,7 +5,7 @@ export default class Character extends CharacterStoredClass implements Character
      * @param id The id of the character.
      * @param props The properties of the character.
      */
-    constructor(id: string | { id: string; emotion: string }, props: CharacterProps) {
+    constructor(id: string | { id: string; emotion: string }, props: Partial<Omit<CharacterInterface, "id">>) {
         super(typeof id === "string" ? id : id.id, typeof id === "string" ? "" : id.emotion);
         this.defaultName = props.name;
         this.defaultSurname = props.surname;
@@ -36,27 +36,4 @@ export default class Character extends CharacterStoredClass implements Character
     }
     readonly icon?: string;
     readonly color?: string | undefined;
-}
-
-interface CharacterProps {
-    /**
-     * The name of the character.
-     */
-    name?: string;
-    /**
-     * The surname of the character.
-     */
-    surname?: string;
-    /**
-     * The age of the character.
-     */
-    age?: number;
-    /**
-     * The icon of the character.
-     */
-    icon?: string;
-    /**
-     * The color of the character.
-     */
-    color?: string;
 }
