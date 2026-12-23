@@ -1,0 +1,239 @@
+import type { CharacterConfig } from "@/lib/pixel-character";
+import { getCharacterStyle } from "@/lib/utils/pixel-character-utility";
+import { type CharacterState, PixelCharacterSprite } from "@/lib/utils/pixel-character-sprite";
+import { Container, Graphics, type Ticker } from "pixi.js";
+
+/** Size of the Pixi'VN canvas, see `main.tsx`. */
+const STAGE = { width: 1920, height: 1080 };
+const COLORS = {
+    wall: "#8993c0",
+    tile: "#929cc9",
+    floor: "#454a6b",
+    floorEdge: "#c9d0f0",
+};
+const TILE = 80;
+
+/** Heights in pixels of the character on the stage. */
+const PREVIEW_HEIGHT = 720;
+const PLAY_HEIGHT = 240;
+const PREVIEW = { x: 560, floor: 900 };
+/** Pause before an animation that does not loop starts again. */
+const REPLAY_DELAY = 600;
+
+/** The right part of the stage is behind the options panel. */
+const LEVEL = { left: 60, right: 1160, floor: 900 };
+const PLATFORMS = [
+    { x: 160, y: 690, width: 280 },
+    { x: 560, y: 520, width: 280 },
+    { x: 880, y: 700, width: 240 },
+];
+/** Pixels per second. */
+const SPEED = { walk: 190, run: 430, jump: 1080, gravity: 2700 };
+const MAX_STEP = 1 / 30;
+
+const KEYS: Record<string, "left" | "right" | "duck" | "jump" | "run"> = {
+    ArrowLeft: "left",
+    KeyA: "left",
+    ArrowRight: "right",
+    KeyD: "right",
+    ArrowDown: "duck",
+    KeyS: "duck",
+    ArrowUp: "jump",
+    KeyW: "jump",
+    Space: "jump",
+    ShiftLeft: "run",
+    ShiftRight: "run",
+};
+const ARMED_KEY = "KeyE";
+
+/** The Pixi part of the character creator: a preview of the character and a small level to try it. */
+export class CharacterStage extends Container {
+    private readonly level = new Graphics();
+    private readonly sprite: PixelCharacterSprite;
+    private config: CharacterConfig;
+    private preview: CharacterState;
+    private playing = false;
+    private replayIn: number | null = null;
+
+    private readonly held = new Set<string>();
+    private body = { x: 0, y: 0, speedY: 0, grounded: true };
+
+    /** @param onToggleArmed Called when the player presses the weapon key during the playtest. */
+    constructor(
+        config: CharacterConfig,
+        preview: CharacterState,
+        private readonly onToggleArmed: () => void,
+    ) {
+        super();
+        this.config = config;
+        this.preview = preview;
+        this.sprite = new PixelCharacterSprite(config);
+        this.addChild(this.level, this.sprite);
+        this.setPlaying(false);
+        window.addEventListener("keydown", this.handleKeyDown);
+        window.addEventListener("keyup", this.handleKeyUp);
+        window.addEventListener("blur", this.releaseKeys);
+    }
+
+    override destroy(options?: Parameters<Container["destroy"]>[0]) {
+        window.removeEventListener("keydown", this.handleKeyDown);
+        window.removeEventListener("keyup", this.handleKeyUp);
+        window.removeEventListener("blur", this.releaseKeys);
+        super.destroy(options ?? { children: true });
+    }
+
+    setConfig(config: CharacterConfig) {
+        if (config === this.config) return;
+        this.config = config;
+        this.sprite.setConfig(config);
+        this.scaleSprite(Math.sign(this.sprite.scale.x));
+    }
+
+    setPreview(preview: CharacterState) {
+        this.preview = preview;
+        if (!this.playing) this.showPreview();
+    }
+
+    flip() {
+        this.scaleSprite(-Math.sign(this.sprite.scale.x));
+    }
+
+    setPlaying(playing: boolean) {
+        this.playing = playing;
+        this.releaseKeys();
+        this.drawLevel();
+        this.scaleSprite(1);
+        if (playing) {
+            this.body = { x: PREVIEW.x, y: LEVEL.floor, speedY: 0, grounded: true };
+            this.sprite.setState({ animation: "idle" });
+        } else {
+            this.showPreview();
+        }
+    }
+
+    readonly update = ({ deltaMS }: Ticker) => {
+        if (this.playing) this.updatePlay(Math.min(deltaMS / 1000, MAX_STEP));
+        else this.updatePreview(deltaMS);
+    };
+
+    private getScale() {
+        const height = this.playing ? PLAY_HEIGHT : PREVIEW_HEIGHT;
+        // A whole number keeps every pixel of the art the same size.
+        return Math.max(1, Math.round(height / getCharacterStyle(this.config).frame.height));
+    }
+
+    private scaleSprite(direction: number) {
+        const scale = this.getScale();
+        this.sprite.scale.set(scale * direction, scale);
+    }
+
+    private showPreview() {
+        this.replayIn = null;
+        this.sprite.position.set(PREVIEW.x, PREVIEW.floor);
+        this.sprite.setState(this.preview);
+    }
+
+    private updatePreview(deltaMS: number) {
+        const animation = getCharacterStyle(this.config).animations.find(
+            ({ id }) => id === this.preview.animation,
+        );
+        if (!animation || animation.loop) return;
+        const { lift = 0 } = animation.frames[this.sprite.currentFrame] ?? {};
+        this.sprite.y = PREVIEW.floor - lift * this.getScale();
+        if (this.sprite.playing) return;
+        this.replayIn = (this.replayIn ?? REPLAY_DELAY) - deltaMS;
+        if (this.replayIn > 0) return;
+        this.replayIn = null;
+        this.sprite.gotoAndPlay(0);
+    }
+
+    private updatePlay(seconds: number) {
+        const { held, body, sprite } = this;
+        const armed = this.preview.armed;
+        const direction = Number(held.has("right")) - Number(held.has("left"));
+        const running = held.has("run");
+        const ducking = held.has("duck") && body.grounded;
+
+        if (direction) this.scaleSprite(direction);
+        if (direction && !ducking) {
+            const x = body.x + direction * (running ? SPEED.run : SPEED.walk) * seconds;
+            body.x = Math.min(LEVEL.right, Math.max(LEVEL.left, x));
+        }
+        if (held.has("jump") && body.grounded && !ducking) {
+            body.speedY = -SPEED.jump;
+            body.grounded = false;
+        }
+
+        const previousY = body.y;
+        body.speedY += SPEED.gravity * seconds;
+        body.y += body.speedY * seconds;
+        const grounds = [
+            LEVEL.floor,
+            ...PLATFORMS.filter(({ x, width }) => body.x >= x && body.x <= x + width).map(
+                ({ y }) => y,
+            ),
+        ];
+        // Platforms are solid only from above.
+        const landing = Math.min(...grounds.filter((y) => previousY <= y && body.y >= y));
+        body.grounded = Number.isFinite(landing);
+        if (body.grounded) {
+            body.y = landing;
+            body.speedY = 0;
+        }
+
+        sprite.position.set(Math.round(body.x), Math.round(body.y));
+        if (!body.grounded) {
+            const phase =
+                body.speedY < -SPEED.jump / 3
+                    ? "rise"
+                    : body.speedY < SPEED.jump / 4
+                      ? "apex"
+                      : "fall";
+            sprite.setState({ animation: "jump", armed, phase });
+        } else if (ducking) {
+            sprite.setState({ animation: "duck", armed });
+        } else if (direction) {
+            sprite.setState({ animation: running ? "run" : "walk", armed });
+        } else {
+            sprite.setState(armed ? { animation: "hold" } : { animation: "idle" });
+        }
+    }
+
+    private drawLevel() {
+        const { width, height } = STAGE;
+        this.level.clear().rect(0, 0, width, height).fill(COLORS.wall);
+        for (let row = 0; row * TILE < LEVEL.floor; row++) {
+            for (let column = row % 2; column * TILE < width; column += 2) {
+                this.level.rect(column * TILE, row * TILE, TILE, TILE);
+            }
+        }
+        this.level.fill(COLORS.tile);
+        const grounds = [
+            { x: 0, y: LEVEL.floor, width, height: height - LEVEL.floor },
+            ...(this.playing ? PLATFORMS.map((platform) => ({ ...platform, height: 30 })) : []),
+        ];
+        for (const ground of grounds) {
+            this.level.rect(ground.x, ground.y, ground.width, ground.height).fill(COLORS.floor);
+            this.level.rect(ground.x, ground.y, ground.width, 10).fill(COLORS.floorEdge);
+        }
+    }
+
+    private readonly handleKeyDown = (event: KeyboardEvent) => {
+        if (!this.playing || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.target instanceof HTMLInputElement) return;
+        const action = KEYS[event.code];
+        if (action) {
+            event.preventDefault();
+            this.held.add(action);
+        } else if (event.code === ARMED_KEY && !event.repeat) {
+            this.onToggleArmed();
+        }
+    };
+
+    private readonly handleKeyUp = (event: KeyboardEvent) => {
+        const action = KEYS[event.code];
+        if (action) this.held.delete(action);
+    };
+
+    private readonly releaseKeys = () => this.held.clear();
+}

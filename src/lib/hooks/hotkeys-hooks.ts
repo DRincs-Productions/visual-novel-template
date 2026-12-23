@@ -13,6 +13,7 @@ import { QuickActionsWheelState } from "@/lib/stores/quick-actions-wheel-store";
 import { SearchParams } from "@/lib/stores/search-param-store";
 import { SkipSettings } from "@/lib/stores/skip-settings-store";
 import { TextDisplaySettings } from "@/lib/stores/text-display-settings-store";
+import { isGameRoute } from "@/lib/utils";
 import { quickSave as performQuickSave, save } from "@/lib/utils/save-utility";
 import { narration } from "@drincs/pixi-vn";
 import { useHotkeys } from "@tanstack/react-hotkeys";
@@ -68,8 +69,8 @@ export function useSaveHotkeys(): null {
     const { isSettingsOpen } = useMenuDialogState();
 
     const quickSave = useCallback(() => {
-        if (location.pathname === "/") {
-            console.log("Can't save on home page");
+        if (!isGameRoute(location.pathname)) {
+            console.log("Can't save outside the game");
             return;
         }
         const savePromise = performQuickSave().then((save) => {

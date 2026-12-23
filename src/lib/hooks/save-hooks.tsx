@@ -3,9 +3,9 @@ import { useAlertDialog } from "@/components/providers/alert-dialog-provider";
 import { useSetSearchParamState } from "@/lib/hooks/navigation-hooks";
 import { useGameProps } from "@/lib/hooks/props-hooks";
 import { LAST_SAVE_USE_QUERY_KEY, SAVES_USE_QUERY_KEY } from "@/lib/query/save-query";
+import { isGameRoute } from "@/lib/utils";
 import { autoExit, save } from "@/lib/utils/save-utility";
 import type GameSaveData from "@/models/GameSaveData";
-import type { FileRouteTypes } from "@/routeTree.gen";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef } from "react";
@@ -167,7 +167,7 @@ export function useSaveActions() {
  * useAutoSaveOnPageClose
  *
  * Trigger a refresh/save when the user is about to leave the page or when the
- * document becomes hidden. Skips the root path (`/`).
+ * document becomes hidden. Skips the routes outside the game, where there is nothing to save.
  *
  * This hook does not return a value.
  */
@@ -175,7 +175,7 @@ export function useAutoSaveOnPageClose(): void {
     const location = useLocation();
 
     const callback = useCallback(() => {
-        if ((location.pathname as FileRouteTypes["fullPaths"]) === "/") {
+        if (!isGameRoute(location.pathname)) {
             return;
         }
         autoExit.add();

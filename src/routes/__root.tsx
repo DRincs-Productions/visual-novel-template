@@ -6,6 +6,7 @@ import { useConfirmBackNavigation } from "@/lib/hooks/navigation-hooks";
 import { useAutoSaveOnPageClose } from "@/lib/hooks/save-hooks";
 import { useI18n } from "@/lib/i18n";
 import { SearchParams } from "@/lib/stores/search-param-store";
+import { isGameRoute } from "@/lib/utils";
 import { defineAssets } from "@/lib/utils/assets-utility";
 import { gameDB } from "@/lib/utils/db-utility";
 import { autoExit } from "@/lib/utils/save-utility";
@@ -25,7 +26,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         // Game.onNavigate(async (to) => redirect({ to }));
         await Promise.all([import("@/content"), gameDB.init(), defineAssets(), useI18n()]);
         await setupPixivnViteData();
-        if (location.pathname !== "/" && narration.stepCounter === 0) {
+        if (isGameRoute(location.pathname) && narration.stepCounter === 0) {
             const isAutoExitSaveExist = await autoExit.load();
             if (isAutoExitSaveExist) {
                 await context.queryClient.invalidateQueries();

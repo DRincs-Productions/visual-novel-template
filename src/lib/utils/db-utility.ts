@@ -1,7 +1,8 @@
 export const INDEXED_DB_SAVE_TABLE = "saves";
+export const INDEXED_DB_PIXEL_CHARACTER_TABLE = "pixel_characters";
 
 export namespace gameDB {
-    const INDEXED_DB_VERSION = 2; // Increment this version number when you change the database schema
+    const INDEXED_DB_VERSION = 3; // Increment this version number when you change the database schema
     const INDEXED_DB_NAME = "game_db";
     export function init(): Promise<void> {
         return new Promise((resolve, reject) => {
@@ -19,6 +20,12 @@ export namespace gameDB {
                     objectStore.createIndex("date", "date", { unique: false });
                     objectStore.createIndex("name", "name", { unique: false });
                     objectStore.createIndex("gameVersion", "gameVersion", { unique: false });
+                }
+                if (!db.objectStoreNames.contains(INDEXED_DB_PIXEL_CHARACTER_TABLE)) {
+                    const objectStore = db.createObjectStore(INDEXED_DB_PIXEL_CHARACTER_TABLE, {
+                        keyPath: "id",
+                    });
+                    objectStore.createIndex("date", "date", { unique: false });
                 }
             };
 

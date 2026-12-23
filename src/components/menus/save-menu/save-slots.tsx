@@ -5,9 +5,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { overlayTextShadowClass } from "@/constants";
 import { useSaveActions } from "@/lib/hooks/save-hooks";
 import { useQuerySaves } from "@/lib/query/save-query";
-import { cn } from "@/lib/utils";
+import { cn, isGameRoute } from "@/lib/utils";
 import { save } from "@/lib/utils/save-utility";
-import type { FileRouteTypes } from "@/routeTree.gen";
 import { useLocation } from "@tanstack/react-router";
 import { Download, Save, SquarePen, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -18,7 +17,7 @@ export function SaveSlot({ saveId }: { saveId: number }) {
     const location = useLocation();
     const { handleLoad, handleDelete, handleSave, handleOverwriteSave } = useSaveActions();
 
-    const isHome = (location.pathname as FileRouteTypes["fullPaths"]) === "/";
+    const isHome = !isGameRoute(location.pathname);
 
     if (isLoading) {
         return (

@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CharacterCreatorRouteImport } from './routes/character-creator'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as GameNarrationRouteImport } from './routes/game/narration'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CharacterCreatorRoute = CharacterCreatorRouteImport.update({
+  id: '/character-creator',
+  path: '/character-creator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GameRoute = GameRouteImport.update({
@@ -31,30 +37,34 @@ const GameNarrationRoute = GameNarrationRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/character-creator': typeof CharacterCreatorRoute
   '/game': typeof GameRouteWithChildren
   '/game/narration': typeof GameNarrationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/character-creator': typeof CharacterCreatorRoute
   '/game': typeof GameRouteWithChildren
   '/game/narration': typeof GameNarrationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/character-creator': typeof CharacterCreatorRoute
   '/game': typeof GameRouteWithChildren
   '/game/narration': typeof GameNarrationRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/game' | '/game/narration'
+  fullPaths: '/' | '/character-creator' | '/game' | '/game/narration'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/game' | '/game/narration'
-  id: '__root__' | '/' | '/game' | '/game/narration'
+  to: '/' | '/character-creator' | '/game' | '/game/narration'
+  id: '__root__' | '/' | '/character-creator' | '/game' | '/game/narration'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CharacterCreatorRoute: typeof CharacterCreatorRoute
   GameRoute: typeof GameRouteWithChildren
 }
 
@@ -65,6 +75,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/character-creator': {
+      id: '/character-creator'
+      path: '/character-creator'
+      fullPath: '/character-creator'
+      preLoaderRoute: typeof CharacterCreatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/game': {
@@ -96,6 +113,7 @@ const GameRouteWithChildren = GameRoute._addFileChildren(GameRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CharacterCreatorRoute: CharacterCreatorRoute,
   GameRoute: GameRouteWithChildren,
 }
 export const routeTree = rootRouteImport

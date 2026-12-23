@@ -1,0 +1,132 @@
+import type { Outfit } from "@/lib/pixel-character";
+
+/** Looks taken from the fashion trends of 2026. */
+export const outfits: Outfit[] = [
+    {
+        id: "varsity",
+        label: "New varsity",
+        parts: { top: "varsity", bottom: "baggy-jeans", shoes: "chunky-sneakers" },
+        colors: {
+            top: "navy",
+            topAccent: "cream",
+            bottom: "light-denim",
+            shoes: "white",
+            sole: "navy",
+        },
+    },
+    {
+        id: "gorpcore",
+        label: "Gorpcore",
+        parts: { top: "puffer", bottom: "cargo", shoes: "trail" },
+        colors: {
+            top: "orange",
+            topAccent: "charcoal",
+            bottom: "olive",
+            bottomAccent: "olive",
+            shoes: "charcoal",
+            sole: "lime",
+        },
+    },
+    {
+        id: "techwear",
+        label: "Techwear",
+        parts: { top: "tech-shell", bottom: "tech-joggers", shoes: "combat-boots" },
+        colors: {
+            top: "charcoal",
+            topAccent: "lime",
+            bottom: "black",
+            bottomAccent: "charcoal",
+            shoes: "black",
+            sole: "charcoal",
+        },
+    },
+    {
+        id: "shearling",
+        label: "Shearling winter",
+        parts: { top: "shearling", bottom: "straight-jeans", shoes: "combat-boots" },
+        colors: {
+            top: "chocolate",
+            topAccent: "cream",
+            bottom: "indigo",
+            shoes: "camel",
+            sole: "chocolate",
+        },
+    },
+    {
+        id: "tartan-prep",
+        label: "Tartan prep",
+        parts: { top: "fair-isle", bottom: "tartan-skirt", shoes: "loafers" },
+        colors: {
+            top: "forest",
+            topAccent: "cream",
+            bottom: "burgundy",
+            bottomAccent: "yellow",
+            shoes: "burgundy",
+            sole: "black",
+        },
+    },
+    {
+        id: "royal-tailoring",
+        label: "Royal tailoring",
+        parts: { top: "blazer", bottom: "wide-trousers", shoes: "loafers" },
+        colors: {
+            top: "royal-purple",
+            topAccent: "white",
+            bottom: "royal-purple",
+            bottomAccent: "black",
+            shoes: "black",
+            sole: "charcoal",
+        },
+    },
+    {
+        id: "y2k",
+        label: "Y2K revival",
+        parts: { top: "crop-top", bottom: "cargo", shoes: "chunky-sneakers" },
+        colors: {
+            top: "pink",
+            topAccent: "white",
+            bottom: "sky",
+            bottomAccent: "light-denim",
+            shoes: "white",
+            sole: "pink",
+        },
+    },
+    {
+        id: "skate",
+        label: "Skate summer",
+        parts: { top: "boxy-tee", bottom: "shorts", shoes: "high-tops" },
+        colors: {
+            top: "white",
+            topAccent: "red",
+            bottom: "sand",
+            bottomAccent: "chocolate",
+            shoes: "red",
+            sole: "white",
+        },
+    },
+    {
+        id: "comfort",
+        label: "Comfort set",
+        parts: { top: "hoodie", bottom: "wide-trousers", shoes: "chunky-sneakers" },
+        colors: {
+            top: "gray",
+            topAccent: "white",
+            bottom: "gray",
+            bottomAccent: "charcoal",
+            shoes: "white",
+            sole: "teal",
+        },
+    },
+    {
+        id: "grunge",
+        label: "Soft grunge",
+        parts: { top: "flannel", bottom: "straight-jeans", shoes: "high-tops" },
+        colors: {
+            top: "red",
+            topAccent: "black",
+            bottom: "black",
+            shoes: "black",
+            sole: "white",
+        },
+    },
+];

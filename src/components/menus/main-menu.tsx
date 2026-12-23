@@ -16,7 +16,7 @@ import { canvas, ImageSprite } from "@drincs/pixi-vn";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelector } from "@tanstack/react-store";
-import { AlertCircle, CirclePlay, LogOut, Play, Save, Settings } from "lucide-react";
+import { AlertCircle, CirclePlay, LogOut, Play, Save, Settings, UserPen } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -169,6 +169,17 @@ export function MainMenu() {
                     >
                         <Save className="size-4" />
                         {t("load")}
+                    </Button>
+
+                    <Button
+                        role="menuitem"
+                        onClick={() => navigate({ to: "/character-creator" })}
+                        disabled={loading}
+                        variant="outline"
+                        className={menuButtonClass}
+                    >
+                        <UserPen className="size-4" />
+                        {t("character_creator")}
                     </Button>
 
                     <Button

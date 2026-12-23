@@ -1,9 +1,9 @@
+import { isGameRoute } from "@/lib/utils";
 import { GameSaveMenu } from "@/components/menus/save-menu";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useGameProps } from "@/lib/hooks/props-hooks";
 import { save } from "@/lib/utils/save-utility";
-import type { FileRouteTypes } from "@/routeTree.gen";
 import { useLocation } from "@tanstack/react-router";
 import { Download, FolderOpen, Zap } from "lucide-react";
 import { useState } from "react";
@@ -61,7 +61,7 @@ export function SaveLoadSettingsPage() {
                             variant="ghost"
                             size="icon-lg"
                             onClick={() => save.download()}
-                            disabled={(location.pathname as FileRouteTypes["fullPaths"]) === "/"}
+                            disabled={!isGameRoute(location.pathname)}
                             aria-label={t("save_to_file")}
                         >
                             <Download className="size-6" />
