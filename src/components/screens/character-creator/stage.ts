@@ -167,6 +167,11 @@ export class CharacterStage extends Container {
             const x = body.x + direction * (running ? SPEED.run : SPEED.walk) * seconds;
             body.x = Math.min(LEVEL.right, Math.max(LEVEL.left, x));
         }
+        if (striking) {
+            const { travel = 0, duration = 1 } = this.getStrike() ?? {};
+            const x = body.x + ((sprite.scale.x * travel) / duration) * seconds;
+            body.x = Math.min(LEVEL.right, Math.max(LEVEL.left, x));
+        }
         if (held.has("jump") && body.grounded && !ducking && !striking) {
             body.speedY = -SPEED.jump;
             body.grounded = false;
@@ -209,10 +214,17 @@ export class CharacterStage extends Container {
         }
     }
 
-    private strike() {
+    /** Seconds and pixels of the strike of the current style, if it has one. */
+    private getStrike() {
         const animation = getCharacterStyle(this.config).animations.find(({ id }) => id === STRIKE);
-        if (!animation || this.strikeLeft > 0) return;
-        this.strikeLeft = animation.frames.reduce((total, { ms }) => total + ms, 0) / 1000;
+        if (!animation) return null;
+        const duration = animation.frames.reduce((total, { ms }) => total + ms, 0) / 1000;
+        return { duration, travel: animation.travel };
+    }
+
+    private strike() {
+        if (this.strikeLeft > 0) return;
+        this.strikeLeft = this.getStrike()?.duration ?? 0;
     }
 
     private drawLevel() {

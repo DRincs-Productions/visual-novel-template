@@ -155,6 +155,8 @@ export interface Animation {
     armed: "never" | "always" | "both";
     /** Extra columns on the left and on the right, for moves that do not fit the frame. */
     margin?: Point;
+    /** Pixels the character advances while the animation plays. The game applies them. */
+    travel?: number;
     frames: readonly Frame[];
 }
 

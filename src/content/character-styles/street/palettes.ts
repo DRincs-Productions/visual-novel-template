@@ -1,6 +1,6 @@
 import { type CharacterStyle, type ColorRamp, ramp, type Swatch } from "@/lib/pixel-character";
 
-const swatch = (id: string, label: string, color: string | ColorRamp): Swatch => ({
+export const swatch = (id: string, label: string, color: string | ColorRamp): Swatch => ({
     id,
     label,
     ramp: typeof color === "string" ? ramp(color) : color,
@@ -138,7 +138,7 @@ export const channels: CharacterStyle["channels"] = [
 ];
 
 /** Four characters per channel, from the darkest shade to the lightest. */
-const LEGEND_CHARACTERS: Record<string, string> = {
+export const LEGEND_CHARACTERS: Record<string, string> = {
     skin: "ksSq",
     hair: "jhHJ",
     hairAccent: "?!=+",

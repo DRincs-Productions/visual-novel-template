@@ -4,22 +4,17 @@ import {
     useStyleText,
 } from "@/components/screens/character-creator/options-panel";
 import { SavedCharacters } from "@/components/screens/character-creator/saved-characters";
+import { StyleSwitcher } from "@/components/screens/character-creator/style-switcher";
 import { CharacterStage } from "@/components/screens/character-creator/stage";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { CANVAS_UI_LAYER_NAME } from "@/constants";
 import {
     type CharacterConfig,
+    type CharacterStyle,
     createDefaultConfig,
     createRandomConfig,
     normalizeConfig,
@@ -51,7 +46,7 @@ export function CharacterCreator() {
     const getText = useStyleText();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const styles = RegisteredCharacterStyles.values();
+    const [styles] = useState(() => RegisteredCharacterStyles.values());
 
     const [config, setConfig] = useState<CharacterConfig>(() => createDefaultConfig(styles[0]));
     const [name, setName] = useState(() => t("character_creator_name_default"));
@@ -62,6 +57,9 @@ export function CharacterCreator() {
     const [animation, setAnimation] = useState("idle");
     const [armed, setArmed] = useState(false);
     const [playing, setPlaying] = useState(false);
+    const drafts = useRef(
+        new Map<string, { config: CharacterConfig; savedId?: string; name: string }>(),
+    );
 
     const style = getCharacterStyle(config);
     const currentAnimation = style.animations.find(({ id }) => id === animation);
@@ -82,6 +80,24 @@ export function CharacterCreator() {
         if (slot?.armedOnly && weaponAnimation && !playing) setAnimation(weaponAnimation.id);
     };
 
+    /** Every style keeps its own character, so that switching back and forth loses nothing. */
+    const switchStyle = (nextStyle: CharacterStyle) => {
+        if (nextStyle === style) return;
+        drafts.current.set(style.id, { config, savedId, name });
+        const draft = drafts.current.get(nextStyle.id);
+        setConfig(draft?.config ?? createDefaultConfig(nextStyle));
+        setSavedId(draft?.savedId);
+        // The name of a saved character belongs to it.
+        if (draft?.savedId) setName(draft.name);
+        else if (savedId) setName(t("character_creator_name_default"));
+        if (tab !== SAVED_TAB && !nextStyle.slots.some(({ id }) => id === tab)) {
+            setTab(OUTFITS_TAB);
+        }
+        if (!nextStyle.animations.some(({ id }) => id === animation)) {
+            setAnimation(nextStyle.animations[0].id);
+        }
+    };
+
     const startNew = (newConfig: CharacterConfig) => {
         setConfig(newConfig);
         setSavedId(undefined);
@@ -89,9 +105,21 @@ export function CharacterCreator() {
     };
 
     const open = (character: PixelCharacter) => {
-        setConfig(normalizeConfig(getCharacterStyle(character.config), character.config));
+        const nextStyle = getCharacterStyle(character.config);
+        if (nextStyle !== style) drafts.current.set(style.id, { config, savedId, name });
+        if (!nextStyle.animations.some(({ id }) => id === animation)) {
+            setAnimation(nextStyle.animations[0].id);
+        }
+        setConfig(normalizeConfig(nextStyle, character.config));
         setSavedId(character.id);
         setName(character.name);
+    };
+
+    const forgetSaved = (id: string) => {
+        if (id === savedId) setSavedId(undefined);
+        for (const draft of drafts.current.values()) {
+            if (draft.savedId === id) draft.savedId = undefined;
+        }
     };
 
     const save = async () => {
@@ -170,14 +198,18 @@ export function CharacterCreator() {
                             ))}
                         </fieldset>
                     )}
-                    <Label className="pointer-events-auto">
-                        <Switch
-                            checked={armed || (!playing && currentAnimation?.armed === "always")}
-                            disabled={!playing && currentAnimation?.armed !== "both"}
-                            onCheckedChange={setArmed}
-                        />
-                        {t("character_creator_drawn")}
-                    </Label>
+                    {style.animations.some((option) => option.armed !== "never") && (
+                        <Label className="pointer-events-auto">
+                            <Switch
+                                checked={
+                                    armed || (!playing && currentAnimation?.armed === "always")
+                                }
+                                disabled={!playing && currentAnimation?.armed !== "both"}
+                                onCheckedChange={setArmed}
+                            />
+                            {t("character_creator_drawn")}
+                        </Label>
+                    )}
                     {!playing && (
                         <Button
                             size="icon-sm"
@@ -211,32 +243,10 @@ export function CharacterCreator() {
                             onChange={(event) => setName(event.target.value)}
                             className="min-w-0 flex-1"
                         />
-                        {styles.length > 1 && (
-                            <Select
-                                value={style.id}
-                                items={styles.map(({ id, label }) => ({ value: id, label }))}
-                                onValueChange={(id) => {
-                                    const nextStyle = id && RegisteredCharacterStyles.get(id);
-                                    if (!nextStyle || nextStyle === style) return;
-                                    // Keeps the choices that also exist in the other style.
-                                    setConfig(normalizeConfig(nextStyle, config));
-                                    setTab(OUTFITS_TAB);
-                                    setAnimation(nextStyle.animations[0].id);
-                                }}
-                            >
-                                <SelectTrigger aria-label={t("character_creator_style")}>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {styles.map((option) => (
-                                        <SelectItem key={option.id} value={option.id}>
-                                            {getText("style", option)}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        )}
                     </div>
+                    {styles.length > 1 && (
+                        <StyleSwitcher styles={styles} current={style} onChange={switchStyle} />
+                    )}
                 </div>
 
                 <div className="flex min-h-0 flex-1">
@@ -263,7 +273,7 @@ export function CharacterCreator() {
                             currentId={savedId}
                             onOpen={open}
                             onNew={() => startNew(createDefaultConfig(style))}
-                            onDeleted={(id) => id === savedId && setSavedId(undefined)}
+                            onDeleted={forgetSaved}
                         />
                     ) : (
                         <SlotOptions

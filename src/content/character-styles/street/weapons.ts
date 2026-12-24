@@ -25,7 +25,7 @@ function turn({ grid, origin }: Drawing, map: (point: Point) => Point): Drawing 
     return { grid: rows.map((row) => row.join("")), origin: [-left, -top] };
 }
 
-const held = (point: "handNear" | "handFar", origin: Point, grid: PixelGrid): GridPiece => ({
+export const held = (point: "handNear" | "handFar", origin: Point, grid: PixelGrid): GridPiece => ({
     kind: "grid",
     layer: "weapon",
     point,
@@ -52,7 +52,7 @@ const effect = (point: "handNear" | "handFar", hit: Drawing, fade: Drawing): Gri
 });
 
 /** A blade trail, from above the head to the front. `light` and `base` are legend characters. */
-const slash = (point: "handNear" | "handFar", base: string, light: string): GridPiece => {
+export const slash = (point: "handNear" | "handFar", base: string, light: string): GridPiece => {
     const paint = (rows: string[]) =>
         rows.map((row) => row.replaceAll("a", base).replaceAll("b", light));
     return effect(
@@ -90,7 +90,7 @@ const slash = (point: "handNear" | "handFar", base: string, light: string): Grid
 };
 
 /** A flash at the end of the barrel, then the shot flying away. `muzzle` is seen from the hand. */
-const shot = (point: "handNear" | "handFar", [x, y]: Point): GridPiece =>
+export const shot = (point: "handNear" | "handFar", [x, y]: Point): GridPiece =>
     effect(
         point,
         { origin: [-x, 2 - y], grid: ["..7...", "78.7..", "888877", "78.7..", "..7..."] },

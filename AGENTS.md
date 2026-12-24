@@ -19,7 +19,7 @@ Application code lives in `src/`.
 - `src/components/`: all other React components, including screens, menus, dialogs, and providers.
 - `src/content/`: TypeScript modules that define and register game content and elements, such as characters, labels/scenes, and related logic. Follow the registration flow configured in `vite.config.ts` and the Pixi’VN plugin files.
 - `src/content/labels/`: labels (scenes) of the game, one module per label or group of related labels.
-- `src/content/character-styles/`: styles of the pixel art character creator, one directory per style, as plain data. The engine that draws them is `src/lib/pixel-character/` and must stay free of React, PixiJS, and style-specific code. Read `docs/character-creator/README.md` before adding or changing a style.
+- `src/content/character-styles/`: styles of the pixel art character creator, one directory per style, as plain data, registered in `index.ts`; `sketches/` holds small styles in one file each. The engine that draws them is `src/lib/pixel-character/` and must stay free of React, PixiJS, and style-specific code. Read `docs/character-creator/README.md` before adding or changing a style.
 - `src/locales/`: translation files. Keep keys consistent across supported languages and add translations to the existing i18n configuration.
 - `src/routes/`: game routes and screens managed by the router. Handle generated router files according to the generator configuration in the project.
 - `docs/`: game documentation. This directory may initially be empty; organize its contents into subdirectories by topic, such as story and endings, objectives and missions, characters, locations, items, and minigames. Do not document assets here; manage them in their dedicated directories and manifests.

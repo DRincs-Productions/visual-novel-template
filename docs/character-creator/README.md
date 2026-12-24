@@ -26,6 +26,7 @@ A `CharacterStyle` (see `types.ts`, where every field is documented) contains:
 - **stances**: where the hands go for a kind of weapon, in every animation.
 - **actions** of a stance: what the hands and the weapon do in each frame of `strike`, so a sword slashes, a gun shoots and a staff thrusts in the same animation.
 - **margin** of an animation: extra columns for moves that do not fit the frame.
+- **travel** of an animation: how far a dash or a lunge moves the character. The game applies it.
 - **outfits**: ready-made combinations of parts and colors.
 
 Outlines and the shadows between pieces are added by the renderer. Do not draw outlines in the grids.
@@ -36,12 +37,26 @@ Add an entry to the list of the slot, for example a hairstyle in `street/hair.ts
 
 Keep ids stable: saved characters refer to them. If an id disappears, those characters get the default part, unless `replacedParts` in the style says which parts take its place.
 
+## The styles
+
+| Style    | Frame | Idea                                                          | State  |
+| -------- | ----- | ------------------------------------------------------------- | ------ |
+| `street` | 32×48 | 16-bit action hero, full wardrobe                             | Full   |
+| `tiny`   | 24×24 | Precision platformer: a few pixels, trailing hair, a dash     | Sketch |
+| `blob`   | 32×28 | A lump that squashes and stretches; material and face         | Sketch |
+| `chibi`  | 38×36 | Half of the height is the head: big eyes, hair and hats       | Sketch |
+| `heroic` | 60×64 | Realistic proportions, armor, capes and long weapons          | Sketch |
+| `shadow` | 32×40 | A dark shape with glowing eyes                                | Sketch |
+| `retro`  | 26×34 | 8-bit console: flat colors, black outline, half of the frames | Sketch |
+
+The sketches in `character-styles/sketches/` have all the animations but few options. `sketches/kit.ts` takes the materials and the movements of `street` and scales them to other proportions, which is the quickest way to start a style with arms and legs. `blob` shows a style with movements of its own.
+
 ## Add a style
 
-Create `src/content/character-styles/<style>/index.ts` and register the style. The content directory is loaded automatically, and the creator shows a style selector as soon as there are two styles. The frame size, skeleton, slots and animations can all be different.
+Create a style and add it to the list in `src/content/character-styles/index.ts`, which registers all of them in the order of the style switcher. The switcher appears as soon as there are two styles, and keeps one character per style while the player switches. The frame size, skeleton, slots and animations can all be different.
 
 ```ts
-import { type CharacterStyle, ramp, RegisteredCharacterStyles } from "@/lib/pixel-character";
+import { type CharacterStyle, ramp } from "@/lib/pixel-character";
 
 export const blobStyle: CharacterStyle = {
     id: "blob",
@@ -89,11 +104,9 @@ export const blobStyle: CharacterStyle = {
     ],
     outfits: [],
 };
-
-RegisteredCharacterStyles.add(blobStyle);
 ```
 
-`add` checks the data and lists every mistake with its position, such as a row with the wrong length or an unknown layer. The playtest uses the animation ids `idle`, `walk`, `run`, `jump` (phases `rise`, `apex`, `fall`), `duck`, `hold` and `strike`; a style without one of them shows its first animation instead.
+Registering a style checks the data and lists every mistake with its position, such as a row with the wrong length or an unknown layer. The playtest uses the animation ids `idle`, `walk`, `run`, `jump` (phases `rise`, `apex`, `fall`), `duck`, `hold` and `strike`; a style without one of them shows its first animation instead.
 
 ## Text and translations
 
@@ -116,7 +129,7 @@ Characters are stored in IndexedDB on the player's device, separately from the g
 
 ## Exported files
 
-- `<name>.png`: one row per animation, at the original size. Frames are 32×48, except `strike` (64×48), which has room for the weapon. Use the anchor in the JSON, which is always the point between the feet, to keep the character in place.
+- `<name>.png`: one row per animation, at the original size. Frames have the size of the style (32×48 for `street`), except `strike`, which can be wider to make room for the weapon (64×48). Use the anchor in the JSON, which is always the point between the feet, to keep the character in place.
 - `<name>.json`: frames, durations and animations in the TexturePacker "JSON hash" format, with `frameTags` as in Aseprite. PixiJS loads it with `Assets.load`. `meta.character` records the choices that made the character.
 
 Walk, run, jump and duck are exported twice: `walk` and `walk_armed`.

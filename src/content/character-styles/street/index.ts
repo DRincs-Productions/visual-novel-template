@@ -1,4 +1,4 @@
-import { type CharacterStyle, RegisteredCharacterStyles } from "@/lib/pixel-character";
+import type { CharacterStyle } from "@/lib/pixel-character";
 import { accessories } from "./accessories";
 import { animations } from "./animations";
 import { bodies, body } from "./body";
@@ -18,7 +18,7 @@ const HEAD = { x: 5, y: 2, size: 22 };
 /** 32x48, slightly large head, dressed in the trends of 2026. */
 export const streetStyle: CharacterStyle = {
     id: "street",
-    label: "Street 32×48",
+    label: "Street",
     frame: { width: 32, height: 48, anchor: [16, 47] },
     layers,
     skeleton,
@@ -97,5 +97,3 @@ export const streetStyle: CharacterStyle = {
         "accessory/shades": { accessory: "none", eyewear: "shades" },
     },
 };
-
-RegisteredCharacterStyles.add(streetStyle);
