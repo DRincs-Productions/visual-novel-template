@@ -51,6 +51,8 @@ interface PieceBase {
     dim?: boolean;
     /** Darkens what is already drawn next to this piece, to separate it from what is behind. */
     contact?: "around" | "below";
+    /** Draws only over pixels of this channel, for example spots that stay inside the body. */
+    onto?: string;
 }
 
 /** Hand-drawn pixels that follow one point of the skeleton. */
@@ -172,6 +174,8 @@ export interface Stance {
     layers?: Readonly<Record<string, string>>;
     /** Animation id → changes per frame. A sword and a rifle strike in different ways. */
     actions?: Readonly<Record<string, readonly StanceFrame[]>>;
+    /** Animation id → replaces its `travel`: a gun does not lunge. */
+    travel?: Readonly<Record<string, number>>;
 }
 
 /** A ready-made combination of parts and colors. */

@@ -218,6 +218,17 @@ function getRamps(style: CharacterStyle, config: CharacterConfig): ColorRamp[] {
     });
 }
 
+/** Pixels the character advances during the animation, with what it holds. */
+export function getTravel(style: CharacterStyle, config: CharacterConfig, animation: Animation) {
+    const armed = animation.armed === "always";
+    const stance = style.stances[getStanceId(style, getSelectedParts(style, config, armed))];
+    return (armed ? stance?.travel?.[animation.id] : undefined) ?? animation.travel ?? 0;
+}
+
+function getStanceId(style: CharacterStyle, parts: Part[]) {
+    return parts.find((part) => part.stance)?.stance ?? style.defaultStance;
+}
+
 /** Size and anchor of the frames of an animation, with its margins. */
 export function getFrameSize({ frame }: CharacterStyle, { margin = [0, 0] }: Animation) {
     const width = frame.width + margin[0] + margin[1];
@@ -240,7 +251,7 @@ export function renderFrame(
     armed = animation.armed === "always",
 ): PixelImage {
     const parts = getSelectedParts(style, config, armed);
-    const stanceId = parts.find((part) => part.stance)?.stance ?? style.defaultStance;
+    const stanceId = getStanceId(style, parts);
     const baseStance = armed ? style.stances[stanceId] : undefined;
     const action = baseStance?.actions?.[animation.id]?.[frameIndex];
     const stance = baseStance && {
@@ -288,6 +299,10 @@ export function renderFrame(
         }
         if (marginLeft) {
             pixels = pixels.map(([x, y, channel, shade]) => [x + marginLeft, y, channel, shade]);
+        }
+        const onto = piece.onto === undefined ? undefined : channels.get(piece.onto);
+        if (onto !== undefined) {
+            pixels = pixels.filter(([x, y]) => buffer.channel[y * width + x] === onto + 1);
         }
         draw(buffer, pixels, piece, dim);
     }

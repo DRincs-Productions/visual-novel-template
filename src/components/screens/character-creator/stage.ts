@@ -1,4 +1,4 @@
-import type { CharacterConfig } from "@/lib/pixel-character";
+import { type CharacterConfig, getTravel } from "@/lib/pixel-character";
 import { getCharacterStyle } from "@/lib/utils/pixel-character-utility";
 import { type CharacterState, PixelCharacterSprite } from "@/lib/utils/pixel-character-sprite";
 import { Container, Graphics, type Ticker } from "pixi.js";
@@ -216,10 +216,11 @@ export class CharacterStage extends Container {
 
     /** Seconds and pixels of the strike of the current style, if it has one. */
     private getStrike() {
-        const animation = getCharacterStyle(this.config).animations.find(({ id }) => id === STRIKE);
+        const style = getCharacterStyle(this.config);
+        const animation = style.animations.find(({ id }) => id === STRIKE);
         if (!animation) return null;
         const duration = animation.frames.reduce((total, { ms }) => total + ms, 0) / 1000;
-        return { duration, travel: animation.travel };
+        return { duration, travel: getTravel(style, this.config, animation) };
     }
 
     private strike() {

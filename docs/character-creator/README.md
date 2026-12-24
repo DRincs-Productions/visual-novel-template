@@ -26,7 +26,8 @@ A `CharacterStyle` (see `types.ts`, where every field is documented) contains:
 - **stances**: where the hands go for a kind of weapon, in every animation.
 - **actions** of a stance: what the hands and the weapon do in each frame of `strike`, so a sword slashes, a gun shoots and a staff thrusts in the same animation.
 - **margin** of an animation: extra columns for moves that do not fit the frame.
-- **travel** of an animation: how far a dash or a lunge moves the character. The game applies it.
+- **travel** of an animation: how far a dash or a lunge moves the character. A stance can replace it, so a gun does not lunge. The game applies it (`getTravel`).
+- **onto** of a piece: draws it only over one color channel. The patterns of `blob` use it to stay inside any body.
 - **outfits**: ready-made combinations of parts and colors.
 
 Outlines and the shadows between pieces are added by the renderer. Do not draw outlines in the grids.
@@ -43,7 +44,7 @@ Keep ids stable: saved characters refer to them. If an id disappears, those char
 | -------- | ----- | ------------------------------------------------------------- | ------ |
 | `street` | 32×48 | 16-bit action hero, full wardrobe                             | Full   |
 | `tiny`   | 24×24 | Precision platformer: a few pixels, trailing hair, a dash     | Sketch |
-| `blob`   | 32×28 | A lump that squashes and stretches; material and face         | Sketch |
+| `blob`   | 38×34 | A lump that squashes and stretches, with patterns and shoes   | Full   |
 | `chibi`  | 38×36 | Half of the height is the head: big eyes, hair and hats       | Sketch |
 | `heroic` | 60×64 | Realistic proportions, armor, capes and long weapons          | Sketch |
 | `shadow` | 32×40 | A dark shape with glowing eyes                                | Sketch |

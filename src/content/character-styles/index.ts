@@ -1,5 +1,5 @@
 import { RegisteredCharacterStyles } from "@/lib/pixel-character";
-import { blobStyle } from "./sketches/blob";
+import { blobStyle } from "./blob";
 import { chibiStyle } from "./sketches/chibi";
 import { heroicStyle } from "./sketches/heroic";
 import { retroStyle } from "./sketches/retro";

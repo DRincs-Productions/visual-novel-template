@@ -37,6 +37,7 @@ export function validateStyle(style: CharacterStyle): string[] {
     }
 
     const checkPiece = (piece: Piece, name: string) => {
+        check(!piece.onto || channels.has(piece.onto), `${name}: unknown channel "${piece.onto}"`);
         check(layers.has(piece.layer), `${name}: unknown layer "${piece.layer}"`);
         if (piece.kind === "limb") {
             check(chains.has(piece.chain), `${name}: unknown chain "${piece.chain}"`);

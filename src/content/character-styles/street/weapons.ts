@@ -41,7 +41,7 @@ export const held = (point: "handNear" | "handFar", origin: Point, grid: PixelGr
 });
 
 /** What a strike leaves in the air: visible only in the frames that ask for it. */
-const effect = (point: "handNear" | "handFar", hit: Drawing, fade: Drawing): GridPiece => ({
+export const effect = (point: "handNear" | "handFar", hit: Drawing, fade: Drawing): GridPiece => ({
     kind: "grid",
     layer: "handNear",
     point,
