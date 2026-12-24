@@ -24,6 +24,7 @@ export const skeleton: CharacterStyle["skeleton"] = {
         { id: "legNear", root: "hipNear", end: "footNear", lengths: [6.1, 6.1], bend: 1 },
         { id: "legFar", root: "hipFar", end: "footFar", lengths: [6.1, 6.1], bend: 1 },
     ],
+    feet: ["footNear", "footFar"],
 };
 
 export const layers: CharacterStyle["layers"] = [

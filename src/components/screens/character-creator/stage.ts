@@ -1,4 +1,4 @@
-import { type CharacterConfig, getTravel } from "@/lib/pixel-character";
+import { type CharacterConfig, getGroundSpeed, getTravel } from "@/lib/pixel-character";
 import { getCharacterStyle } from "@/lib/utils/pixel-character-utility";
 import { type CharacterState, PixelCharacterSprite } from "@/lib/utils/pixel-character-sprite";
 import { Container, Graphics, type Ticker } from "pixi.js";
@@ -30,6 +30,10 @@ const PLATFORMS = [
 /** Pixels per second. */
 const SPEED = { walk: 190, run: 430, jump: 1080, gravity: 2700, fly: 260 };
 const MAX_STEP = 1 / 30;
+/** Limits of the playback speed of the steps, so that no style looks frantic or sleepy. */
+const PACE = { min: 0.6, max: 2 };
+/** Seconds of the squash after a fall. */
+const LANDING = 0.09;
 
 const KEYS: Record<string, "left" | "right" | "duck" | "jump" | "run"> = {
     ArrowLeft: "left",
@@ -62,6 +66,8 @@ export class CharacterStage extends Container {
     private replayIn: number | null = null;
     /** Seconds until the current strike of the playtest ends. */
     private strikeLeft = 0;
+    /** Seconds until the squash of the current landing ends. */
+    private landingLeft = 0;
 
     private readonly held = new Set<string>();
     private body = { x: 0, y: 0, speedY: 0, grounded: true };
@@ -110,6 +116,8 @@ export class CharacterStage extends Container {
         this.playing = playing;
         this.releaseKeys();
         this.strikeLeft = 0;
+        this.landingLeft = 0;
+        this.sprite.animationSpeed = 1;
         this.drawLevel();
         this.scaleSprite(1);
         if (playing) {
@@ -182,6 +190,7 @@ export class CharacterStage extends Container {
         }
 
         const previousY = body.y;
+        const wasInAir = !body.grounded;
         body.speedY += SPEED.gravity * seconds;
         // The jump comes first: flying starts when it slows down.
         const flying =
@@ -201,30 +210,56 @@ export class CharacterStage extends Container {
         const landing = Math.min(...grounds.filter((y) => previousY <= y && body.y >= y));
         body.grounded = Number.isFinite(landing);
         if (body.grounded) {
+            if (wasInAir) this.landingLeft = LANDING;
             body.y = landing;
             body.speedY = 0;
         }
 
+        this.landingLeft = body.grounded ? Math.max(0, this.landingLeft - seconds) : 0;
+
         sprite.position.set(Math.round(body.x), Math.round(body.y));
+        sprite.animationSpeed = 1;
         if (striking) {
             sprite.setState({ animation: STRIKE });
         } else if (flying) {
             sprite.setState({ animation: FLY });
         } else if (!body.grounded) {
             const phase =
-                body.speedY < -SPEED.jump / 3
-                    ? "rise"
-                    : body.speedY < SPEED.jump / 4
-                      ? "apex"
-                      : "fall";
+                body.speedY < -SPEED.jump * 0.85 && this.hasPhase("launch")
+                    ? "launch"
+                    : body.speedY < -SPEED.jump / 3
+                      ? "rise"
+                      : body.speedY < SPEED.jump / 4
+                        ? "apex"
+                        : "fall";
             sprite.setState({ animation: "jump", armed, phase });
         } else if (ducking) {
             sprite.setState({ animation: "duck", armed });
         } else if (direction) {
-            sprite.setState({ animation: running ? "run" : "walk", armed });
+            const id = running ? "run" : "walk";
+            sprite.setState({ animation: id, armed });
+            sprite.animationSpeed = this.getPace(id);
+        } else if (this.landingLeft > 0 && this.hasPhase("land")) {
+            sprite.setState({ animation: "jump", armed, phase: "land" });
         } else {
             sprite.setState(armed ? { animation: "hold" } : { animation: "idle" });
         }
+    }
+
+    /** Playback speed at which the feet move as fast as the ground. */
+    private getPace(id: "walk" | "run") {
+        const style = getCharacterStyle(this.config);
+        const animation = style.animations.find((option) => option.id === id);
+        const speed = animation ? getGroundSpeed(style, animation) * this.getScale() : 0;
+        if (!speed) return 1;
+        return Math.min(PACE.max, Math.max(PACE.min, SPEED[id] / speed));
+    }
+
+    private hasPhase(phase: string) {
+        const { animations } = getCharacterStyle(this.config);
+        return animations.some(
+            ({ id, frames }) => id === "jump" && frames.some((frame) => frame.phase === phase),
+        );
     }
 
     /** Seconds and pixels of the strike of the current style, if it has one. */

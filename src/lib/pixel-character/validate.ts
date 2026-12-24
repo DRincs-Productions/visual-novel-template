@@ -16,6 +16,9 @@ export function validateStyle(style: CharacterStyle): string[] {
         check(!parent || points.has(parent), `point "${id}": parent "${parent}" must come first`);
         points.add(id);
     }
+    for (const foot of style.skeleton.feet ?? []) {
+        if (!points.has(foot)) errors.push(`feet: unknown point "${foot}"`);
+    }
     for (const { id, root, end } of style.skeleton.chains) {
         check(points.has(root) && points.has(end), `chain "${id}": unknown point`);
     }

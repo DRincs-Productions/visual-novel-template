@@ -110,6 +110,7 @@ export function rig({ pelvis, chest, head, shoulders, hands, hips, feet, arm, le
             ...chain("arm", "shoulder", "hand", arm, -1),
             ...chain("leg", "hip", "foot", leg, 1),
         ],
+        feet: ["footNear", "footFar"],
     } satisfies CharacterStyle["skeleton"];
 }
 
@@ -119,7 +120,8 @@ const scalePoints = (points: Points | undefined, [x, y]: Point): Points =>
     Object.fromEntries(
         Object.entries(points ?? {}).map(([id, at]) => [
             id,
-            [Math.round(at[0] * x), Math.round(at[1] * y)],
+            // Rounded feet would not follow the ground.
+            [id.startsWith("foot") ? at[0] * x : Math.round(at[0] * x), Math.round(at[1] * y)],
         ]),
     );
 

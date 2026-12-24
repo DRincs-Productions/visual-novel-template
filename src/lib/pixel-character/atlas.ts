@@ -1,4 +1,5 @@
 import { normalizeConfig } from "./config";
+import { getGroundSpeed } from "./motion";
 import { getFrameSize, type PixelImage, renderFrame } from "./render";
 import type { Animation, CharacterConfig, CharacterStyle } from "./types";
 
@@ -57,6 +58,8 @@ export interface CharacterAtlas {
             direction: "forward";
             loop: boolean;
             loopFrom: number;
+            /** Pixels per second at which the feet do not slide, `0` if they stay in place. */
+            groundSpeed: number;
         }[];
         /** The choices that produced the sheet. */
         character: CharacterConfig;
@@ -106,6 +109,7 @@ export function buildAtlas(
             direction: "forward",
             loop: animation.loop,
             loopFrom: animation.loopFrom ?? 0,
+            groundSpeed: Math.round(getGroundSpeed(style, animation)),
         });
         atlas.animations[name] = animation.frames.map(({ ms, phase }, column) => {
             const frame = renderFrame(style, config, animation, column, armed);

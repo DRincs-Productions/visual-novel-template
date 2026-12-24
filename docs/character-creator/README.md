@@ -110,6 +110,17 @@ export const blobStyle: CharacterStyle = {
 
 Registering a style checks the data and lists every mistake with its position, such as a row with the wrong length or an unknown layer. The playtest uses the animation ids `idle`, `walk`, `run`, `jump` (phases `rise`, `apex`, `fall`), `duck`, `hold`, `strike` and `fly` (while the jump key is held); a style without one of them shows its first animation instead.
 
+### Checking the motion
+
+`bun run check:characters` measures every style and lists the frames where a planted foot slides or a leg is too short to reach its foot. It needs `skeleton.feet`. The rules behind good steps:
+
+- On the ground a foot goes back by the same distance in every frame.
+- A step is contact, down, passing and up: the body is lowest just after the contact and highest just after passing the foot.
+- The heel lands first and the toe leaves last (variants `heel` and `toe` of the feet).
+- In a run the body leans forward and both feet leave the ground once per step.
+
+The feet match only one speed. `getGroundSpeed(style, animation)`, exported as `groundSpeed` in the `frameTags` of the atlas, gives it in pixels of the art per second: play the animation at `speed / (groundSpeed * scale)`, as the playtest does. The playtest also shows the `launch` and `land` phases of `jump`, if a style has them.
+
 ## Text and translations
 
 Style data has English labels, so a new style works right away. To translate one, add a key to `src/locales/`: `character_<slot>_<part>` (`character_hair_bob`), `character_outfit_<id>`, `character_animation_<id>`, `character_slot_<id>`, `character_channel_<id>`, `character_style_<id>` or `character_color_<palette>_<swatch>`.

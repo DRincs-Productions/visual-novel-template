@@ -14,6 +14,7 @@
     "icon": "pwa-assets-generator",
     "lint": "biome lint",
     "check": "biome check",
+    "check:characters": "bun --tsconfig-override=tsconfig.app.json scripts/check-characters.ts",
     "format": "biome format --write",
     "ui:reinit": "shadcn init -f -b base --reinstall && biome format --write"
   },

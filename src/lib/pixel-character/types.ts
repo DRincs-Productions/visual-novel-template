@@ -200,6 +200,8 @@ export interface CharacterStyle {
     skeleton: {
         points: readonly SkeletonPoint[];
         chains: readonly SkeletonChain[];
+        /** Points that stand on the ground at rest, to match the steps to the speed. */
+        feet?: readonly string[];
     };
     palettes: Readonly<Record<string, readonly Swatch[]>>;
     channels: readonly ColorChannel[];

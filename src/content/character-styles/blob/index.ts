@@ -274,6 +274,7 @@ export const blobStyle: CharacterStyle = {
             { id: "footFar", at: [20, 31] },
         ],
         chains: [],
+        feet: ["footNear", "footFar"],
     },
     ...base,
     channels: [

@@ -53,7 +53,7 @@ export const shadowStyle: CharacterStyle = {
             [18, 36],
         ],
         arm: 3.6,
-        leg: 2.8,
+        leg: 3.1,
     }),
     ...materials(
         {

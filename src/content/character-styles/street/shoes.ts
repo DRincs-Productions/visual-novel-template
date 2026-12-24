@@ -9,6 +9,12 @@ interface ShoeOptions {
     shaft?: { from: number; channel: string };
 }
 
+/** The same shoe with the toe up, when the heel touches the ground first. */
+function getHeel(flat: PixelGrid): PixelGrid {
+    const blank = ".".repeat(flat[0].length);
+    return [blank, ...flat].map((row, y) => row.slice(0, 3) + (flat[y] ?? blank).slice(3));
+}
+
 export const shoes = (id: string, label: string, { flat, toe, shaft }: ShoeOptions): Part => ({
     id,
     label,
@@ -33,7 +39,10 @@ export const shoes = (id: string, label: string, { flat, toe, shaft }: ShoeOptio
             origin: [2, flat.length - 3],
             grid: flat,
             variantKey: `foot${side}`,
-            variants: { toe: { grid: toe, origin: [2, 1] } },
+            variants: {
+                toe: { grid: toe, origin: [2, 1] },
+                heel: { grid: getHeel(flat), origin: [2, flat.length - 2] },
+            },
             ...options,
         },
     ]),

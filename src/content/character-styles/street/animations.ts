@@ -1,42 +1,52 @@
 import type { Animation, Frame, Point } from "@/lib/pixel-character";
 
 const TOE = "toe";
+const HEEL = "heel";
 
-/** Foot positions around the hip, for one step cycle. Negative `y` = lifted. */
+/**
+ * Foot positions around the hip, for one step cycle. Negative `y` = lifted. While a foot is on the
+ * ground it goes back by the same distance in every frame, or it would slide.
+ *
+ * Contact, down, passing, up: then the other foot does the same.
+ */
 const WALK_STEP: Point[] = [
     [5, 0],
-    [3, 0],
-    [0, 0],
-    [-3, 0],
-    [-5, -1],
-    [-4, -3],
-    [0, -3],
+    [2, 0],
+    [-1, 0],
+    [-4, 0],
+    [-7, -1],
+    [-5, -3],
+    [0, -4],
     [4, -2],
 ];
-const WALK_TOES = [4, 5];
+const WALK_POSES = { heel: [0, 7], toe: [4, 5] };
 
+/** Contact, down, push, flight: no foot is on the ground in the last one. */
 const RUN_STEP: Point[] = [
     [5, 0],
-    [1, 0],
-    [-4, 0],
-    [-7, -2],
-    [-8, -5],
-    [-3, -6],
-    [4, -5],
-    [8, -2],
+    [0, 0],
+    [-5, 0],
+    [-8, -3],
+    [-9, -6],
+    [-4, -7],
+    [3, -6],
+    [6, -3],
 ];
-const RUN_TOES = [3, 4, 5];
+const RUN_POSES = { heel: [0, 7], toe: [2, 3, 4, 5] };
 
 /** Both feet follow the same step, half a cycle apart. */
 function stepFrames(
     step: Point[],
-    toes: number[],
+    poses: { heel: number[]; toe: number[] },
     getFrame: (index: number, near: Point, far: Point) => Frame,
 ): Frame[] {
+    const getPose = (index: number) =>
+        poses.heel.includes(index) ? HEEL : poses.toe.includes(index) ? TOE : undefined;
     return step.map((near, index) => {
         const farIndex = (index + step.length / 2) % step.length;
         const far = step[farIndex];
         const frame = getFrame(index, near, far);
+        const [nearPose, farPose] = [getPose(index), getPose(farIndex)];
         return {
             ...frame,
             move: {
@@ -46,8 +56,8 @@ function stepFrames(
                 ...frame.move,
             },
             variants: {
-                ...(toes.includes(index) && { footNear: TOE }),
-                ...(toes.includes(farIndex) && { footFar: TOE }),
+                ...(nearPose && { footNear: nearPose }),
+                ...(farPose && { footFar: farPose }),
             },
         };
     });
@@ -64,22 +74,25 @@ const idle: Frame[] = [
     { ms: 110, variants: { eyes: "closed" } },
 ];
 
-const walk = stepFrames(WALK_STEP, WALK_TOES, (index, near, far) => ({
-    ms: 100,
+const walk = stepFrames(WALK_STEP, WALK_POSES, (index, near, far) => ({
+    ms: 90,
     sway: [-1, -1, 0, 0, -1, -1, 0, 0][index],
     move: {
-        pelvis: [0, [1, 1, 0, 0, 1, 1, 0, 0][index]],
-        handNear: [1 - near[0], -Math.abs(near[0]) / 3],
-        handFar: [-1 - far[0], -Math.abs(far[0]) / 3],
+        // Low when a foot takes the weight, high when the body passes over it.
+        pelvis: [0, [1, 2, 1, 0, 1, 2, 1, 0][index]],
+        handNear: [1 - near[0] * 0.9, -Math.abs(near[0]) / 3],
+        handFar: [-1 - far[0] * 0.9, -Math.abs(far[0]) / 3],
     },
 }));
 
-const run = stepFrames(RUN_STEP, RUN_TOES, (index, near, far) => ({
+const run = stepFrames(RUN_STEP, RUN_POSES, (index, near, far) => ({
     ms: 70,
     sway: [-2, -2, -3, -3, -2, -2, -3, -3][index],
     move: {
-        pelvis: [-1, [1, 1, 0, -1, 1, 1, 0, -1][index]],
-        chest: [1, 0],
+        pelvis: [-1, [1, 2, 0, -1, 1, 2, 0, -1][index]],
+        // Leaning into the run.
+        chest: [2, 0],
+        head: [1, 0],
         handNear: [2 - near[0], near[0] < 0 ? -5 : -3],
         handFar: [-2 - far[0], far[0] < 0 ? -5 : -3],
     },
@@ -205,8 +218,8 @@ const strike: Frame[] = [
 
 export const animations: Animation[] = [
     { id: "idle", label: "Idle", loop: true, armed: "never", frames: idle },
-    { id: "walk", label: "Walk", loop: true, armed: "both", frames: walk },
-    { id: "run", label: "Run", loop: true, armed: "both", frames: run },
+    { id: "walk", label: "Walk", loop: true, armed: "both", margin: [0, 4], frames: walk },
+    { id: "run", label: "Run", loop: true, armed: "both", margin: [0, 4], frames: run },
     { id: "jump", label: "Jump", loop: false, armed: "both", frames: jump },
     { id: "duck", label: "Duck", loop: true, loopFrom: 1, armed: "both", frames: duck },
     { id: "hold", label: "Hold weapon", loop: true, armed: "always", frames: hold },
