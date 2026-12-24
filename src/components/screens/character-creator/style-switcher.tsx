@@ -25,7 +25,7 @@ export function StyleSwitcher({ styles, current, onChange }: StyleSwitcherProps)
     return (
         <fieldset
             aria-label={t("character_creator_style")}
-            className="flex min-w-0 gap-1 overflow-x-auto rounded-lg bg-muted p-1"
+            className="grid min-w-0 shrink-0 grid-cols-4 gap-1 overflow-x-auto rounded-lg bg-muted p-1 sm:flex"
         >
             {styles.map((style, index) => (
                 <button

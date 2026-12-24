@@ -28,7 +28,7 @@ const PLATFORMS = [
     { x: 880, y: 700, width: 240 },
 ];
 /** Pixels per second. */
-const SPEED = { walk: 190, run: 430, jump: 1080, gravity: 2700 };
+const SPEED = { walk: 190, run: 430, jump: 1080, gravity: 2700, fly: 260 };
 const MAX_STEP = 1 / 30;
 
 const KEYS: Record<string, "left" | "right" | "duck" | "jump" | "run"> = {
@@ -47,6 +47,10 @@ const KEYS: Record<string, "left" | "right" | "duck" | "jump" | "run"> = {
 const ARMED_KEY = "KeyE";
 const STRIKE_KEYS = ["KeyJ", "KeyF"];
 const STRIKE = "strike";
+/** Styles with this animation fly while the jump key is held. */
+const FLY = "fly";
+/** Highest position of the feet. */
+const CEILING = 330;
 
 /** The Pixi part of the character creator: a preview of the character and a small level to try it. */
 export class CharacterStage extends Container {
@@ -142,10 +146,10 @@ export class CharacterStage extends Container {
         const animation = getCharacterStyle(this.config).animations.find(
             ({ id }) => id === this.preview.animation,
         );
-        if (!animation || animation.loop) return;
+        if (!animation) return;
         const { lift = 0 } = animation.frames[this.sprite.currentFrame] ?? {};
         this.sprite.y = PREVIEW.floor - lift * this.getScale();
-        if (this.sprite.playing) return;
+        if (animation.loop || this.sprite.playing) return;
         this.replayIn = (this.replayIn ?? REPLAY_DELAY) - deltaMS;
         if (this.replayIn > 0) return;
         this.replayIn = null;
@@ -179,6 +183,13 @@ export class CharacterStage extends Container {
 
         const previousY = body.y;
         body.speedY += SPEED.gravity * seconds;
+        // The jump comes first: flying starts when it slows down.
+        const flying =
+            !body.grounded &&
+            held.has("jump") &&
+            body.speedY > -SPEED.fly &&
+            getCharacterStyle(this.config).animations.some(({ id }) => id === FLY);
+        if (flying) body.speedY = body.y > CEILING ? -SPEED.fly : 0;
         body.y += body.speedY * seconds;
         const grounds = [
             LEVEL.floor,
@@ -197,6 +208,8 @@ export class CharacterStage extends Container {
         sprite.position.set(Math.round(body.x), Math.round(body.y));
         if (striking) {
             sprite.setState({ animation: STRIKE });
+        } else if (flying) {
+            sprite.setState({ animation: FLY });
         } else if (!body.grounded) {
             const phase =
                 body.speedY < -SPEED.jump / 3

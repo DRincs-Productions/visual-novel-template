@@ -43,6 +43,7 @@ Keep ids stable: saved characters refer to them. If an id disappears, those char
 | Style    | Frame | Idea                                                          | State  |
 | -------- | ----- | ------------------------------------------------------------- | ------ |
 | `street` | 32×48 | 16-bit action hero, full wardrobe                             | Full   |
+| `super`  | 47×48 | `street` in costume: suits, masks, capes, powers and flying   | Full   |
 | `tiny`   | 24×24 | Precision platformer: a few pixels, trailing hair, a dash     | Sketch |
 | `blob`   | 38×34 | A lump that squashes and stretches, with patterns and shoes   | Full   |
 | `chibi`  | 38×36 | Half of the height is the head: big eyes, hair and hats       | Sketch |
@@ -50,7 +51,7 @@ Keep ids stable: saved characters refer to them. If an id disappears, those char
 | `shadow` | 32×40 | A dark shape with glowing eyes                                | Sketch |
 | `retro`  | 26×34 | 8-bit console: flat colors, black outline, half of the frames | Sketch |
 
-The sketches in `character-styles/sketches/` have all the animations but few options. `sketches/kit.ts` takes the materials and the movements of `street` and scales them to other proportions, which is the quickest way to start a style with arms and legs. `blob` shows a style with movements of its own.
+The sketches in `character-styles/sketches/` have all the animations but few options. `sketches/kit.ts` takes the materials and the movements of `street` and scales them to other proportions, which is the quickest way to start a style with arms and legs. `blob` shows a style with movements of its own, and `super` one that reuses the body, hair and eyes of `street` under other clothes. Its looks are original heroes: keep them different from the well-known ones, colors included.
 
 ## Add a style
 
@@ -107,7 +108,7 @@ export const blobStyle: CharacterStyle = {
 };
 ```
 
-Registering a style checks the data and lists every mistake with its position, such as a row with the wrong length or an unknown layer. The playtest uses the animation ids `idle`, `walk`, `run`, `jump` (phases `rise`, `apex`, `fall`), `duck`, `hold` and `strike`; a style without one of them shows its first animation instead.
+Registering a style checks the data and lists every mistake with its position, such as a row with the wrong length or an unknown layer. The playtest uses the animation ids `idle`, `walk`, `run`, `jump` (phases `rise`, `apex`, `fall`), `duck`, `hold`, `strike` and `fly` (while the jump key is held); a style without one of them shows its first animation instead.
 
 ## Text and translations
 

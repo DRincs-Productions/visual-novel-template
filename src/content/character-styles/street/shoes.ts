@@ -9,7 +9,7 @@ interface ShoeOptions {
     shaft?: { from: number; channel: string };
 }
 
-const shoes = (id: string, label: string, { flat, toe, shaft }: ShoeOptions): Part => ({
+export const shoes = (id: string, label: string, { flat, toe, shaft }: ShoeOptions): Part => ({
     id,
     label,
     pieces: [

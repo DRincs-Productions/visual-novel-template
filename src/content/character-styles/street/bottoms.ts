@@ -1,7 +1,7 @@
 import type { GridPiece, LimbPiece, Part, PixelGrid } from "@/lib/pixel-character";
 
 /** Waist grids are 10 pixels wide and start one row above the hips. */
-const waist = (grid: PixelGrid, options: Partial<GridPiece> = {}): GridPiece => ({
+export const waist = (grid: PixelGrid, options: Partial<GridPiece> = {}): GridPiece => ({
     kind: "grid",
     layer: "waist",
     point: "pelvis",
@@ -19,7 +19,7 @@ interface LegOptions {
 }
 
 /** The same trouser leg on both legs. */
-const legs = ({ channel = "bottom", ...options }: LegOptions) =>
+export const legs = ({ channel = "bottom", ...options }: LegOptions) =>
     [
         { layer: "bottomFar", chain: "legFar", dim: true },
         { layer: "bottomNear", chain: "legNear", contact: "around" as const },

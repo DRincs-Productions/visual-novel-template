@@ -1,7 +1,7 @@
 import type { GridPiece, LimbPiece, Part, PixelGrid } from "@/lib/pixel-character";
 
 /** Torso grids are 10 pixels wide and start at the neck. The body covers columns 1-8. */
-const torso = (grid: PixelGrid): GridPiece => ({
+export const torso = (grid: PixelGrid): GridPiece => ({
     kind: "grid",
     layer: "top",
     point: "chest",
@@ -19,7 +19,7 @@ interface SleeveOptions {
 }
 
 /** The same sleeve on both arms. */
-const sleeves = ({ channel = "top", radius = [1.5, 1.5], ...options }: SleeveOptions = {}) =>
+export const sleeves = ({ channel = "top", radius = [1.5, 1.5], ...options }: SleeveOptions = {}) =>
     [
         { layer: "sleeveFar", chain: "armFar", dim: true, contact: "around" as const },
         { layer: "sleeveNear", chain: "armNear", contact: "around" as const },

@@ -179,7 +179,11 @@ export function CharacterCreator() {
 
                 <Card className="flex-row flex-wrap items-center gap-x-4 gap-y-0 max-w-full self-start bg-card/90 px-2 py-0.5 lg:gap-y-2 lg:px-3 lg:py-2">
                     {playing ? (
-                        <p className="text-sm">{t("character_creator_play_help")}</p>
+                        <p className="text-sm">
+                            {t("character_creator_play_help")}
+                            {style.animations.some(({ id }) => id === "fly") &&
+                                ` · ${t("character_creator_play_fly")}`}
+                        </p>
                     ) : (
                         <fieldset
                             className="flex min-w-0 max-w-full overflow-x-auto lg:gap-1"

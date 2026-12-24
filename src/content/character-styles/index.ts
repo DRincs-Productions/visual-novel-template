@@ -6,10 +6,12 @@ import { retroStyle } from "./sketches/retro";
 import { shadowStyle } from "./sketches/shadow";
 import { tinyStyle } from "./sketches/tiny";
 import { streetStyle } from "./street";
+import { superStyle } from "./super";
 
 /** In the order of the style switcher. The first one is the default. */
 const styles = [
     streetStyle,
+    superStyle,
     tinyStyle,
     blobStyle,
     chibiStyle,
