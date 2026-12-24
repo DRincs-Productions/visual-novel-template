@@ -85,6 +85,19 @@ export function validateStyle(style: CharacterStyle): string[] {
         for (const layer of Object.entries(stance.layers ?? {}).flat()) {
             check(layers.has(layer), `stance "${id}": unknown layer "${layer}"`);
         }
+        for (const [animationId, frames] of Object.entries(stance.actions ?? {})) {
+            const name = `stance "${id}", action "${animationId}"`;
+            const animation = style.animations.find((option) => option.id === animationId);
+            check(animation?.frames.length === frames.length, `${name}: wrong number of frames`);
+            for (const { points: hands, move, layers: moved } of frames) {
+                for (const point of Object.keys({ ...hands, ...move })) {
+                    check(points.has(point), `${name}: unknown point "${point}"`);
+                }
+                for (const layer of Object.entries(moved ?? {}).flat()) {
+                    check(layers.has(layer), `${name}: unknown layer "${layer}"`);
+                }
+            }
+        }
     }
     for (const { id, frames, loopFrom = 0 } of style.animations) {
         check(frames.length > loopFrom, `animation "${id}": no frames to loop`);
@@ -102,6 +115,14 @@ export function validateStyle(style: CharacterStyle): string[] {
                 );
             }
         });
+    }
+    for (const [old, parts] of Object.entries(style.replacedParts ?? {})) {
+        for (const [slot, part] of Object.entries(parts)) {
+            check(
+                !!slots.get(slot)?.parts.some((option) => option.id === part),
+                `replaced part "${old}": no ${slot} "${part}"`,
+            );
+        }
     }
     for (const { id, parts, colors } of style.outfits) {
         for (const [slot, part] of Object.entries(parts)) {

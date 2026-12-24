@@ -1,19 +1,13 @@
 import type { GridPiece, Part, PixelGrid } from "@/lib/pixel-character";
 
 /** Same 18 pixel wide canvas as the hair, see `hair.ts`. */
-const onHead = (grid: PixelGrid, top: number): GridPiece => ({
+export const onHead = (grid: PixelGrid, top: number): GridPiece => ({
     kind: "grid",
     layer: "accessory",
     point: "head",
     origin: [9, 15 + top],
     grid,
     contact: "below",
-});
-
-/** Without a shadow, which would hide the eyes. */
-const onFace = (grid: PixelGrid, top: number): GridPiece => ({
-    ...onHead(grid, top),
-    contact: undefined,
 });
 
 const underHat = (aboveY: number) => ({ layers: ["hairFront", "hairBack"], point: "head", aboveY });
@@ -78,27 +72,6 @@ export const accessories: Part[] = [
                 1,
             ),
         ],
-    },
-    {
-        id: "glasses",
-        label: "Round glasses",
-        pieces: [
-            onFace(
-                [
-                    "........33..33....",
-                    ".....223..33..3...",
-                    ".......3..33..3...",
-                    ".......3..33..3...",
-                    "........33..33....",
-                ],
-                -8,
-            ),
-        ],
-    },
-    {
-        id: "shades",
-        label: "Slim shades",
-        pieces: [onFace([".....2222222222...", ".......1431.143...", "........22...22..."], -9)],
     },
     {
         id: "mask",

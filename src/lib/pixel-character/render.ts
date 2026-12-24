@@ -218,7 +218,20 @@ function getRamps(style: CharacterStyle, config: CharacterConfig): ColorRamp[] {
     });
 }
 
-/** Draws one frame at the native size of the style. */
+/** Size and anchor of the frames of an animation, with its margins. */
+export function getFrameSize({ frame }: CharacterStyle, { margin = [0, 0] }: Animation) {
+    const width = frame.width + margin[0] + margin[1];
+    return {
+        width,
+        height: frame.height,
+        anchor: {
+            x: (frame.anchor[0] + margin[0]) / width,
+            y: frame.anchor[1] / frame.height,
+        },
+    };
+}
+
+/** Draws one frame at the native size of the animation. */
 export function renderFrame(
     style: CharacterStyle,
     config: CharacterConfig,
@@ -226,14 +239,25 @@ export function renderFrame(
     frameIndex: number,
     armed = animation.armed === "always",
 ): PixelImage {
-    const frame = animation.frames[frameIndex];
     const parts = getSelectedParts(style, config, armed);
     const stanceId = parts.find((part) => part.stance)?.stance ?? style.defaultStance;
-    const stance = armed ? style.stances[stanceId] : undefined;
+    const baseStance = armed ? style.stances[stanceId] : undefined;
+    const action = baseStance?.actions?.[animation.id]?.[frameIndex];
+    const stance = baseStance && {
+        points: { ...baseStance.points, ...action?.points },
+        layers: { ...baseStance.layers, ...action?.layers },
+    };
+    const baseFrame = animation.frames[frameIndex];
+    const frame: Frame = {
+        ...baseFrame,
+        move: { ...baseFrame.move, ...action?.move },
+        variants: { ...baseFrame.variants, ...action?.variants },
+    };
     const { points, chains } = solvePose(style, frame, stance);
+    const [marginLeft] = animation.margin ?? [0, 0];
     const channels = new Map(style.channels.map(({ id }, index) => [id, index]));
     const layers = new Map(style.layers.map((id, index) => [id, index]));
-    const { width, height } = style.frame;
+    const { width, height } = getFrameSize(style, animation);
     const buffer: IndexedBuffer = {
         width,
         height,
@@ -261,6 +285,9 @@ export function renderFrame(
             if (!clipped.includes(piece.layer)) continue;
             const limit = Math.round(points[point][1]) + aboveY;
             pixels = pixels.filter(([, y]) => y >= limit);
+        }
+        if (marginLeft) {
+            pixels = pixels.map(([x, y, channel, shade]) => [x + marginLeft, y, channel, shade]);
         }
         draw(buffer, pixels, piece, dim);
     }

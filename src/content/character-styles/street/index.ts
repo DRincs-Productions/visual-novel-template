@@ -3,7 +3,8 @@ import { accessories } from "./accessories";
 import { animations } from "./animations";
 import { bodies, body } from "./body";
 import { bottoms } from "./bottoms";
-import { eyeShapes } from "./eyes";
+import { eyeShapes, lashStyles } from "./eyes";
+import { eyewearStyles } from "./eyewear";
 import { hairstyles } from "./hair";
 import { outfits } from "./outfits";
 import { channels, legend, palettes } from "./palettes";
@@ -36,6 +37,13 @@ export const streetStyle: CharacterStyle = {
             thumbnail: { x: 9, y: 8, size: 14 },
         },
         {
+            id: "lashes",
+            label: "Eyelashes",
+            parts: lashStyles,
+            default: "natural",
+            thumbnail: { x: 9, y: 8, size: 14 },
+        },
+        {
             id: "top",
             label: "Top",
             parts: tops,
@@ -57,6 +65,13 @@ export const streetStyle: CharacterStyle = {
             thumbnail: { x: 9, y: 34, size: 14 },
         },
         {
+            id: "eyewear",
+            label: "Eyewear",
+            parts: eyewearStyles,
+            default: "none",
+            thumbnail: { x: 7, y: 5, size: 18 },
+        },
+        {
             id: "accessory",
             label: "Accessory",
             parts: accessories,
@@ -76,6 +91,11 @@ export const streetStyle: CharacterStyle = {
     stances,
     animations,
     outfits,
+    replacedParts: {
+        "eyes/lashes": { eyes: "round", lashes: "long" },
+        "accessory/glasses": { accessory: "none", eyewear: "glasses" },
+        "accessory/shades": { accessory: "none", eyewear: "shades" },
+    },
 };
 
 RegisteredCharacterStyles.add(streetStyle);

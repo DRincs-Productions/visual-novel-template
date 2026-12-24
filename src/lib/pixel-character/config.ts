@@ -10,8 +10,12 @@ export function createDefaultConfig(style: CharacterStyle): CharacterConfig {
 /** Replaces missing or unknown choices, so that old saves survive changes in the style. */
 export function normalizeConfig(
     style: CharacterStyle,
-    { parts, colors }: Pick<CharacterConfig, "parts" | "colors">,
+    { parts: savedParts, colors }: Pick<CharacterConfig, "parts" | "colors">,
 ): CharacterConfig {
+    const parts = { ...savedParts };
+    for (const [slot, part] of Object.entries(savedParts)) {
+        Object.assign(parts, style.replacedParts?.[`${slot}/${part}`]);
+    }
     return {
         version: 1,
         style: style.id,

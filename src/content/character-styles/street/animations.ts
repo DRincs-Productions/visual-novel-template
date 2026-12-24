@@ -184,6 +184,25 @@ const hold: Frame[] = [
     { ms: 220, move: { ...READY, pelvis: [0, 1], chest: [0, 1] } },
 ];
 
+/** One attack. The weapon decides what the hands do, see `stances` in `skeleton.ts`. */
+const strike: Frame[] = [
+    { ms: 110, phase: "windup", sway: 1, move: { ...READY, pelvis: [-1, 1], chest: [-1, 0] } },
+    { ms: 50, phase: "windup", move: { ...READY, pelvis: [0, 1] } },
+    {
+        ms: 90,
+        phase: "hit",
+        sway: -1,
+        move: { footNear: [-4, 0], footFar: [4, 0], pelvis: [1, 2], chest: [1, 0] },
+    },
+    {
+        ms: 100,
+        phase: "recover",
+        sway: -1,
+        move: { footNear: [-4, 0], footFar: [4, 0], pelvis: [1, 2], chest: [1, 1] },
+    },
+    { ms: 120, phase: "recover", move: { ...READY, pelvis: [0, 1] } },
+];
+
 export const animations: Animation[] = [
     { id: "idle", label: "Idle", loop: true, armed: "never", frames: idle },
     { id: "walk", label: "Walk", loop: true, armed: "both", frames: walk },
@@ -191,4 +210,12 @@ export const animations: Animation[] = [
     { id: "jump", label: "Jump", loop: false, armed: "both", frames: jump },
     { id: "duck", label: "Duck", loop: true, loopFrom: 1, armed: "both", frames: duck },
     { id: "hold", label: "Hold weapon", loop: true, armed: "always", frames: hold },
+    {
+        id: "strike",
+        label: "Strike",
+        loop: false,
+        armed: "always",
+        margin: [8, 24],
+        frames: strike,
+    },
 ];

@@ -9,7 +9,7 @@ import {
     PIXEL_CHARACTERS_USE_QUERY_KEY,
     useQueryPixelCharacters,
 } from "@/lib/query/pixel-character-query";
-import { RegisteredCharacterStyles } from "@/lib/pixel-character";
+import { normalizeConfig, RegisteredCharacterStyles } from "@/lib/pixel-character";
 import { getThumbnail, pixelCharacters } from "@/lib/utils/pixel-character-utility";
 import type PixelCharacter from "@/models/PixelCharacter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -73,7 +73,11 @@ export function SavedCharacters({ currentId, onOpen, onNew, onDeleted }: SavedCh
                                 <PixelImage
                                     src={
                                         style &&
-                                        getThumbnail(style, character.config, getFullBody(style))
+                                        getThumbnail(
+                                            style,
+                                            normalizeConfig(style, character.config),
+                                            getFullBody(style),
+                                        )
                                     }
                                     className="size-16 shrink-0 bg-[#7f88b5]"
                                 />

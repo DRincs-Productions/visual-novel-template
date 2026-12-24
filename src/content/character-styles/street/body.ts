@@ -1,8 +1,10 @@
 import type { Part, Piece } from "@/lib/pixel-character";
+import { brows } from "./eyes";
 
 const HAND = ["Sq", "sS"];
 
 export const body: Piece[] = [
+    brows,
     {
         kind: "limb",
         layer: "armFar",

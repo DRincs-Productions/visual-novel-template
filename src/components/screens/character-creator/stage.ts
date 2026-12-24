@@ -45,6 +45,8 @@ const KEYS: Record<string, "left" | "right" | "duck" | "jump" | "run"> = {
     ShiftRight: "run",
 };
 const ARMED_KEY = "KeyE";
+const STRIKE_KEYS = ["KeyJ", "KeyF"];
+const STRIKE = "strike";
 
 /** The Pixi part of the character creator: a preview of the character and a small level to try it. */
 export class CharacterStage extends Container {
@@ -54,6 +56,8 @@ export class CharacterStage extends Container {
     private preview: CharacterState;
     private playing = false;
     private replayIn: number | null = null;
+    /** Seconds until the current strike of the playtest ends. */
+    private strikeLeft = 0;
 
     private readonly held = new Set<string>();
     private body = { x: 0, y: 0, speedY: 0, grounded: true };
@@ -101,6 +105,7 @@ export class CharacterStage extends Container {
     setPlaying(playing: boolean) {
         this.playing = playing;
         this.releaseKeys();
+        this.strikeLeft = 0;
         this.drawLevel();
         this.scaleSprite(1);
         if (playing) {
@@ -152,14 +157,17 @@ export class CharacterStage extends Container {
         const armed = this.preview.armed;
         const direction = Number(held.has("right")) - Number(held.has("left"));
         const running = held.has("run");
-        const ducking = held.has("duck") && body.grounded;
+        this.strikeLeft = Math.max(0, this.strikeLeft - seconds);
+        const striking = this.strikeLeft > 0;
+        const ducking = held.has("duck") && body.grounded && !striking;
 
-        if (direction) this.scaleSprite(direction);
-        if (direction && !ducking) {
+        if (direction && !striking) this.scaleSprite(direction);
+        // On the ground a strike stops the character, in the air it does not.
+        if (direction && !ducking && !(striking && body.grounded)) {
             const x = body.x + direction * (running ? SPEED.run : SPEED.walk) * seconds;
             body.x = Math.min(LEVEL.right, Math.max(LEVEL.left, x));
         }
-        if (held.has("jump") && body.grounded && !ducking) {
+        if (held.has("jump") && body.grounded && !ducking && !striking) {
             body.speedY = -SPEED.jump;
             body.grounded = false;
         }
@@ -182,7 +190,9 @@ export class CharacterStage extends Container {
         }
 
         sprite.position.set(Math.round(body.x), Math.round(body.y));
-        if (!body.grounded) {
+        if (striking) {
+            sprite.setState({ animation: STRIKE });
+        } else if (!body.grounded) {
             const phase =
                 body.speedY < -SPEED.jump / 3
                     ? "rise"
@@ -197,6 +207,12 @@ export class CharacterStage extends Container {
         } else {
             sprite.setState(armed ? { animation: "hold" } : { animation: "idle" });
         }
+    }
+
+    private strike() {
+        const animation = getCharacterStyle(this.config).animations.find(({ id }) => id === STRIKE);
+        if (!animation || this.strikeLeft > 0) return;
+        this.strikeLeft = animation.frames.reduce((total, { ms }) => total + ms, 0) / 1000;
     }
 
     private drawLevel() {
@@ -225,6 +241,8 @@ export class CharacterStage extends Container {
         if (action) {
             event.preventDefault();
             this.held.add(action);
+        } else if (STRIKE_KEYS.includes(event.code) && !event.repeat) {
+            this.strike();
         } else if (event.code === ARMED_KEY && !event.repeat) {
             this.onToggleArmed();
         }

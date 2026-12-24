@@ -1,5 +1,5 @@
 import { normalizeConfig } from "./config";
-import { type PixelImage, renderFrame } from "./render";
+import { getFrameSize, type PixelImage, renderFrame } from "./render";
 import type { Animation, CharacterConfig, CharacterStyle } from "./types";
 
 /** An animation as it is exported: `both` animations become two clips. */
@@ -70,8 +70,12 @@ export function buildAtlas(
     imageName: string,
 ): { image: PixelImage; atlas: CharacterAtlas } {
     const clips = getClips(style);
-    const { width: w, height: h, anchor } = style.frame;
-    const width = w * Math.max(...clips.map(({ animation }) => animation.frames.length));
+    const h = style.frame.height;
+    const width = Math.max(
+        ...clips.map(
+            ({ animation }) => getFrameSize(style, animation).width * animation.frames.length,
+        ),
+    );
     const height = h * clips.length;
     const image: PixelImage = {
         width,
@@ -94,6 +98,7 @@ export function buildAtlas(
 
     let frameCount = 0;
     clips.forEach(({ name, animation, armed }, row) => {
+        const { width: w, anchor } = getFrameSize(style, animation);
         atlas.meta.frameTags.push({
             name,
             from: frameCount,
@@ -115,7 +120,7 @@ export function buildAtlas(
                 trimmed: false,
                 spriteSourceSize: { x: 0, y: 0, w, h },
                 sourceSize: { w, h },
-                anchor: { x: anchor[0] / w, y: anchor[1] / h },
+                anchor,
                 duration: ms,
                 ...(phase && { phase }),
             };

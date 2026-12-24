@@ -61,4 +61,26 @@ export const footwear: Part[] = [
         flat: ["......", "fFGGFF", "ggGGGG"],
         toe: [".....", "gFGG.", ".gFFF", "..gGG"],
     }),
+    shoes("doc-boots", "Doc-style boots", {
+        flat: ["fFwFF.", "fFFFFF", "GyGyGy", "LLLLLL"],
+        toe: ["fFwF.", "GFFF.", "LGFFF", ".LGFF"],
+        shaft: { from: 0.55, channel: "shoes" },
+    }),
+    shoes("doc-shoes", "Doc-style shoes", {
+        flat: [".fwF..", "fFFFFF", "GyGyGy", "LLLLLL"],
+        toe: [".fwF.", "GFFF.", "LGFFF", ".LGFF"],
+    }),
+    shoes("check-slip-ons", "Checkerboard slip-ons", {
+        flat: [".fFF..", "fGFGFG", "WWWWWW"],
+        toe: [".fFF.", "WGFG.", "WWGFG", "..WWW"],
+    }),
+    shoes("side-stripe", "Side-stripe skate shoes", {
+        flat: [".fFFW.", "fGGFFF", "WWWWWW"],
+        toe: [".fFF.", "WGFW.", "WWGFF", "..WWW"],
+    }),
+    shoes("skate-high", "High-top skate shoes", {
+        flat: [".fFW..", ".fFW..", "fGGFFF", "WWWWWW"],
+        toe: [".fFW.", "WFGF.", "WWGFF", "..WWW"],
+        shaft: { from: 0.8, channel: "shoes" },
+    }),
 ];

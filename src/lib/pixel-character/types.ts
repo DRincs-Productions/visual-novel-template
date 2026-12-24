@@ -153,7 +153,14 @@ export interface Animation {
      * - `both`: exported twice, the second time as `<id>_armed`.
      */
     armed: "never" | "always" | "both";
+    /** Extra columns on the left and on the right, for moves that do not fit the frame. */
+    margin?: Point;
     frames: readonly Frame[];
+}
+
+/** What a stance changes in one frame of an animation. */
+export interface StanceFrame extends Partial<Pick<Frame, "move" | "variants" | "layers">> {
+    points?: Readonly<Record<string, Point>>;
 }
 
 export interface Stance {
@@ -161,6 +168,8 @@ export interface Stance {
     points: Readonly<Record<string, Point>>;
     /** Replaces the layer of pieces, for example to bring the far hand to the front. */
     layers?: Readonly<Record<string, string>>;
+    /** Animation id → changes per frame. A sword and a rifle strike in different ways. */
+    actions?: Readonly<Record<string, readonly StanceFrame[]>>;
 }
 
 /** A ready-made combination of parts and colors. */
@@ -197,6 +206,8 @@ export interface CharacterStyle {
     stances: Readonly<Record<string, Stance>>;
     animations: readonly Animation[];
     outfits: readonly Outfit[];
+    /** `<slot>/<part>` that no longer exists → the parts that replace it in old saves. */
+    replacedParts?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 /** The choices of the player. This is what gets saved and exported. */

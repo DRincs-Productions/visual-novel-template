@@ -3,6 +3,7 @@ import {
     type CharacterConfig,
     type CharacterStyle,
     getClipName,
+    getFrameSize,
     normalizeConfig,
 } from "@/lib/pixel-character";
 import { getCharacterStyle, imageToCanvas } from "@/lib/utils/pixel-character-utility";
@@ -77,15 +78,12 @@ export class PixelCharacterSprite extends AnimatedSprite {
             this.characterStyle.animations.find((option) => option.id === id) ??
             this.characterStyle.animations[0];
         const frames = this.clips[getClipName(animation, armed)];
-        const [anchorX, anchorY] = this.characterStyle.frame.anchor;
 
         this.onComplete = undefined;
         this.loop = animation.loop;
         this.textures = frames;
-        this.anchor.set(
-            anchorX / this.characterStyle.frame.width,
-            anchorY / this.characterStyle.frame.height,
-        );
+        const { anchor } = getFrameSize(this.characterStyle, animation);
+        this.anchor.set(anchor.x, anchor.y);
         if (phase) {
             const index = animation.frames.findIndex((frame) => frame.phase === phase);
             this.gotoAndStop(Math.max(0, index));

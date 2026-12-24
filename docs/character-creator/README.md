@@ -24,6 +24,8 @@ A `CharacterStyle` (see `types.ts`, where every field is documented) contains:
 - **legend**: what each character means: a color channel and a shade (line, shadow, base, light).
 - **channels** and **palettes**: colors are applied last, so every part can be recolored.
 - **stances**: where the hands go for a kind of weapon, in every animation.
+- **actions** of a stance: what the hands and the weapon do in each frame of `strike`, so a sword slashes, a gun shoots and a staff thrusts in the same animation.
+- **margin** of an animation: extra columns for moves that do not fit the frame.
 - **outfits**: ready-made combinations of parts and colors.
 
 Outlines and the shadows between pieces are added by the renderer. Do not draw outlines in the grids.
@@ -32,7 +34,7 @@ Outlines and the shadows between pieces are added by the renderer. Do not draw o
 
 Add an entry to the list of the slot, for example a hairstyle in `street/hair.ts`. It appears in the creator with its thumbnail and works in all animations. To draw it, copy a similar part and change the characters; the legend is in `street/palettes.ts`.
 
-Keep ids stable: saved characters refer to them. If an id disappears, those characters get the default part.
+Keep ids stable: saved characters refer to them. If an id disappears, those characters get the default part, unless `replacedParts` in the style says which parts take its place.
 
 ## Add a style
 
@@ -91,7 +93,7 @@ export const blobStyle: CharacterStyle = {
 RegisteredCharacterStyles.add(blobStyle);
 ```
 
-`add` checks the data and lists every mistake with its position, such as a row with the wrong length or an unknown layer. The playtest uses the animation ids `idle`, `walk`, `run`, `jump` (phases `rise`, `apex`, `fall`), `duck` and `hold`; a style without one of them shows its first animation instead.
+`add` checks the data and lists every mistake with its position, such as a row with the wrong length or an unknown layer. The playtest uses the animation ids `idle`, `walk`, `run`, `jump` (phases `rise`, `apex`, `fall`), `duck`, `hold` and `strike`; a style without one of them shows its first animation instead.
 
 ## Text and translations
 
@@ -114,7 +116,7 @@ Characters are stored in IndexedDB on the player's device, separately from the g
 
 ## Exported files
 
-- `<name>.png`: one row per animation, at the original size.
+- `<name>.png`: one row per animation, at the original size. Frames are 32×48, except `strike` (64×48), which has room for the weapon. Use the anchor in the JSON, which is always the point between the feet, to keep the character in place.
 - `<name>.json`: frames, durations and animations in the TexturePacker "JSON hash" format, with `frameTags` as in Aseprite. PixiJS loads it with `Assets.load`. `meta.character` records the choices that made the character.
 
 Walk, run, jump and duck are exported twice: `walk` and `walk_armed`.
