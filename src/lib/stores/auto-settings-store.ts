@@ -13,7 +13,7 @@ type AutoSettingsStore = {
 
 export namespace AutoSettings {
     export const store = new Store<AutoSettingsStore>({
-        enabled: Boolean(localStorage.getItem("auto_forward_enabled") ?? false),
+        enabled: localStorage.getItem("auto_forward_enabled") === "true",
         time: Number(localStorage.getItem("auto_forward_second") ?? 1),
     });
 
