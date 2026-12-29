@@ -14,7 +14,7 @@ type SkipSettingsStorage = {
 export namespace SkipSettings {
     export const store = new Store<SkipSettingsStorage>({
         enabled: false,
-        onlyCompleted: localStorage.getItem("skip_only_completed") === "true",
+        onlyCompleted: localStorage.getItem("skip_only_completed") !== "false",
     });
 
     /**
