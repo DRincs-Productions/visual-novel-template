@@ -5,7 +5,7 @@
 # pause
 
 # resume all sounds
-# show image bg bg02-dorm align 0 with fade
+# show image bg source bg02-dorm align 0 with fade
 # play sound sfx_whoosh delay 0.4
 # show imagecontainer james [m01-body m01-eyes-smile m01-mouth-smile00] xAlign 0.5 yAlign 1 with movein direction right spring \{ "stiffness": 100, "damping": 10 \} delay 0.3
 # show imagecontainer sly [fm01-body fm01-eyes-smile fm01-mouth-serious00] xAlign 0.2 yAlign 1 with movein direction right ease inOutBack delay 0.3

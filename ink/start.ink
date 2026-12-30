@@ -2,7 +2,7 @@
 === start ===
 # lazyload bundle m01 fm01 fm02
 
-# show image bg bg01-hallway
+# show image bg source bg01-hallway
 # play sound sfx_whoosh delay 0.1
 # show imagecontainer james [m01-body m01-eyes-smile m01-mouth-neutral01] xAlign 0.5 yAlign 1 with movein direction right spring \{ "stiffness": 100, "damping": 10 \}
 james: You're my roommate's replacement, huh?
