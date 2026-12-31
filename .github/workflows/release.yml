@@ -11,6 +11,8 @@ on:
 
 env:
   TAG: ${{ github.ref_name }}
+  # The jobs without a checkout need it: gh cannot read the repository from git there.
+  GH_REPO: ${{ github.repository }}
 
 jobs:
   # ── Build the web content once and share it with every Roves job ────────────
@@ -55,7 +57,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # ── Desktop (portable bundle + installers) ──────────────────────────────────
+  # ── Desktop (portable bundle) ───────────────────────────────────────────────
   desktop:
     needs: [build-web, create-release]
     permissions:
@@ -98,25 +100,9 @@ jobs:
           splash: splash/splash.ts
           artifact-name: game-${{ matrix.os }}-portable
 
-      # Installer (msi / dmg / deb, only the one matching the runner is applied)
-      - name: build installer
-        id: installer
-        uses: DRincs-Productions/roves-action@v1
-        with:
-          content-dir: dist
-          splash: splash/splash.ts
-          artifact-name: game-${{ matrix.os }}-installer
-          msi: "true"
-          dmg: "true"
-          deb: "true"
-          package-name: game
-          package-version: ${{ github.ref_name }}
-
       - name: upload to release
         shell: bash
-        run: |
-          gh release upload "$TAG" "${{ steps.portable.outputs.archive-path }}" --clobber
-          gh release upload "$TAG" "${{ steps.installer.outputs.archive-path }}" --clobber
+        run: gh release upload "$TAG" "${{ steps.portable.outputs.archive-path }}" --clobber
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -161,7 +147,7 @@ jobs:
           content-dir: dist
           splash: splash/splash.ts
           artifact-name: game-${{ matrix.os }}-steam
-          features: "steam"
+          steam: "true"
 
       - name: upload to release
         shell: bash
@@ -193,7 +179,6 @@ jobs:
         with:
           content-dir: dist
           artifact-name: game-android
-          advanced-mode: "true"
           android: "true"
 
       # A bare .apk is what people actually sideload, so upload it instead of the zip
@@ -229,7 +214,6 @@ jobs:
           content-dir: dist
           artifact-name: game-ios
           ios: "true"
-          advanced-mode: "true"
 
       - name: upload to release
         run: gh release upload "$TAG" "${{ steps.ios.outputs.archive-path }}" --clobber
