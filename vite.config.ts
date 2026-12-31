@@ -85,6 +85,8 @@ export default defineConfig(async ({ command, isPreview, mode }): Promise<UserCo
                 ],
             },
             workbox: {
+                // The story is part of the main bundle: over this size the build fails (default 2 MiB).
+                maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
                 runtimeCaching: [
                     {
                         urlPattern: ({ url }) => CACHED_EXTERNAL_HOSTNAMES.includes(url.hostname),
