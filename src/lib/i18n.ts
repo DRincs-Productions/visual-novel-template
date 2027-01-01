@@ -15,6 +15,15 @@ class Backend extends ChainedBackend {
     }
 }
 
+/** Where the language chosen in the settings is kept. */
+const LANGUAGE_KEY = "language";
+
+/** Changes the language and remembers the choice; until then the game follows the system. */
+export async function chooseLanguage(lng: string) {
+    await i18n.changeLanguage(lng);
+    localStorage.setItem(LANGUAGE_KEY, lng);
+}
+
 export const useI18n = async () => {
     if (!i18n.isInitialized) {
         return await i18n
@@ -30,8 +39,12 @@ export const useI18n = async () => {
                 },
                 load: "currentOnly",
                 detection: {
-                    order: ["localStorage"],
-                    caches: ["localStorage"],
+                    // The player's choice, then the language of the system (`it-IT` finds
+                    // `it` in supportedLngs), then fallbackLng. Detection saves nothing: a
+                    // saved guess would hide the languages added to the game later.
+                    order: ["localStorage", "navigator"],
+                    lookupLocalStorage: LANGUAGE_KEY,
+                    caches: [],
                 },
                 missingInterpolationHandler(_text, value, _options) {
                     return value[1];
