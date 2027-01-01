@@ -25,6 +25,9 @@ export default defineConfig(async ({ command, isPreview, mode }): Promise<UserCo
     plugins: [
         assetpackPlugin(),
         checker({
+            // `npm run build` already runs `tsc -b`. Here it would race with AssetPack, which
+            // rewrites src/assets/manifest.gen.json during the build.
+            enableBuild: false,
             typescript: {
                 tsconfigPath: "tsconfig.app.json",
             },
