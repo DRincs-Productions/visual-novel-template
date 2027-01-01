@@ -97,7 +97,6 @@ jobs:
         uses: DRincs-Productions/roves-action@v1
         with:
           content-dir: dist
-          splash: splash/splash.ts
           artifact-name: game-${{ matrix.os }}-portable
 
       - name: upload to release
@@ -145,7 +144,6 @@ jobs:
         uses: DRincs-Productions/roves-action@v1
         with:
           content-dir: dist
-          splash: splash/splash.ts
           artifact-name: game-${{ matrix.os }}-steam
           steam: "true"
 
