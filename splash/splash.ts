@@ -2,7 +2,8 @@
 // Custom startup screen of the desktop build (Roves): the Roves loading screen while the game
 // loads, then the Pixi'VN icon and logo animate in, pulse gently while the game is
 // still getting ready, and leave with an animation. Edit it freely: it is declared as
-// `roves.splash` in package.json, without which the game starts with the plain Roves screen.
+// `roves.splash` in package.json (and by the `splash` inputs of the release workflow); without
+// them the game starts with the plain Roves screen.
 // Docs: https://roves.pixi-vn.com/docs/roves-api/splash
 import { defineSplash } from "@drincs/roves-api/splash";
 import iconUrl from "./icon.webp";
