@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { chooseLanguage } from "@/lib/i18n";
 
 function getLanguageDisplayName(lng: string): string {
     try {
@@ -16,7 +17,6 @@ export function useLanguageSettings() {
         i18n: {
             options: { fallbackLng, supportedLngs = [] },
             language,
-            changeLanguage,
         },
     } = useTranslation(["ui"]);
 
@@ -34,13 +34,9 @@ export function useLanguageSettings() {
         return getLanguageDisplayName(selectedLang);
     }, [selectedLang]);
 
-    const handleChange = useCallback(
-        (value: string | null) => {
-            if (!value) return;
-            changeLanguage(value);
-        },
-        [changeLanguage],
-    );
+    const handleChange = useCallback((value: string | null) => {
+        if (value) chooseLanguage(value);
+    }, []);
 
     const languageOptions = useMemo(() => {
         if (supportedLngs === false) return [];

@@ -48,6 +48,8 @@ export default defineSplash({
         const icon = Object.assign(new Image(), { className: "icon", src: iconUrl, alt: "" });
         const logo = Object.assign(new Image(), { className: "logo", src: logoUrl, alt: "" });
         ctx.root.querySelector(".stage")?.append(icon, logo);
+        // Some players turn animations off in their system: the same entrance, pulse and exit
+        // then play as slow fades, without movement.
         const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         // Decode the images while the Roves screen still covers the loading.
@@ -65,7 +67,11 @@ export default defineSplash({
                           { opacity: 0, transform: "scale(0.6)" },
                           { opacity: 1, transform: "scale(1)" },
                       ],
-                { duration: reduced ? 200 : 750, easing: SPRING, fill: "forwards" },
+                {
+                    duration: 750,
+                    easing: reduced ? EASE_IN_OUT : SPRING,
+                    fill: "forwards",
+                },
             ),
             logo.animate(
                 reduced
@@ -75,9 +81,9 @@ export default defineSplash({
                           { opacity: 1, transform: "translateY(0)" },
                       ],
                 {
-                    duration: reduced ? 200 : 650,
-                    delay: reduced ? 0 : 250,
-                    easing: EASE_OUT,
+                    duration: reduced ? 750 : 650,
+                    delay: reduced ? 400 : 250,
+                    easing: reduced ? EASE_IN_OUT : EASE_OUT,
                     fill: "forwards",
                 },
             ),
@@ -91,11 +97,15 @@ export default defineSplash({
         });
         while (!ready) {
             await Promise.race([done, ctx.wait(PULSE_EVERY_MS)]);
-            if (ready || reduced) {
-                await done;
-                break;
-            }
+            if (ready) break;
             // A heartbeat: the icon swells a little, the logo follows softly.
+            if (reduced) {
+                await icon.animate([{ opacity: 1 }, { opacity: 0.55 }, { opacity: 1 }], {
+                    duration: 1200,
+                    easing: EASE_IN_OUT,
+                }).finished;
+                continue;
+            }
             await Promise.all([
                 icon.animate(
                     [
@@ -133,14 +143,14 @@ export default defineSplash({
                           { opacity: 0, transform: "scale(0.85)" },
                       ],
                 {
-                    duration: reduced ? 150 : 380,
-                    delay: reduced ? 0 : i * 60,
+                    duration: 380,
+                    delay: i * 60,
                     easing: EASE_IN,
                     fill: "forwards",
                 },
             ),
         );
         await Promise.all(exit.map((a) => a.finished));
-        await ctx.finish({ fadeMs: reduced ? 150 : 450 });
+        await ctx.finish({ fadeMs: 450 });
     },
 });
