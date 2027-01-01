@@ -6,7 +6,7 @@
       "name": "my-app-package-name",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
-        "@drincs/pixi-vn": "^1.10.5",
+        "@drincs/pixi-vn": "^1.10.6",
         "@drincs/roves-api": "latest",
         "@pixi/devtools": "^2.0.1",
         "@tailwindcss/vite": "^4.3.3",
@@ -303,7 +303,7 @@
 
     "@dotenvx/primitives": ["@dotenvx/primitives@0.8.0", "", {}, "sha512-VYJy0uhFm9zTJ1TxBaW/pA8bjbOM/OttaNMwZ1RHG4JKyRG7DhSdiqD1ipQoAyoD22olUtxbP78W9xY3Wd11bg=="],
 
-    "@drincs/pixi-vn": ["@drincs/pixi-vn@1.10.5", "", { "dependencies": { "tinyglobby": "^0.2.16" }, "peerDependencies": { "@pixi/devtools": ">=2.0.1", "animejs": ">=5.0.0", "motion": ">=12.38.0", "pixi-filters": ">=6.1.0", "pixi.js": ">=8.17.0", "tone": ">=15.1.0", "vite": ">=5.0.0" }, "optionalPeers": ["motion", "vite"] }, "sha512-lHoDycDHhn2QfqNHiHuGYWZMFYZn2ZCL8JUS6Jc7MkhjQx9wdyoEGReS8/hgIN8xOIL2Yttxr3Qaqcb/8r5xgA=="],
+    "@drincs/pixi-vn": ["@drincs/pixi-vn@1.10.6", "", { "dependencies": { "tinyglobby": "^0.2.16" }, "peerDependencies": { "@pixi/devtools": ">=2.0.1", "animejs": ">=5.0.0", "motion": ">=12.38.0", "pixi-filters": ">=6.1.0", "pixi.js": ">=8.17.0", "tone": ">=15.1.0", "vite": ">=5.0.0" }, "optionalPeers": ["motion", "vite"] }, "sha512-QKn2y4ZCp/RTZQkkMjOHwyGQPvJgBYUyMIhvgXesoYFw2XhR6NcnNIoCFM4SHc4jgyWiAsZWVSKaDGJPrMG+7Q=="],
 
     "@drincs/roves-api": ["@drincs/roves-api@0.13.1", "", {}, "sha512-Wng0Svb5TyJPIUS/A3dAlgIs0V4HKT95Qw0VGM2t/UIoOTeTM5WRTFSnNXJJUo1iXllJTBf/tsVlau879zHo+w=="],
 
