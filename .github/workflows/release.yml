@@ -18,6 +18,10 @@ jobs:
   # ── Build the web content once and share it with every Roves job ────────────
   build-web:
     runs-on: ubuntu-latest
+    outputs:
+      # Names the files of the release (package.json) and the release itself (web manifest).
+      name: ${{ steps.game.outputs.name }}
+      title: ${{ steps.game.outputs.title }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +36,16 @@ jobs:
       - name: build web content
         run: npm run build
 
+      - name: read the game's name
+        id: game
+        run: |
+          node -e '
+            const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+            const name = read("package.json").name.split("/").pop();
+            const title = read("dist/manifest.webmanifest").name || name;
+            console.log(`name=${name}\ntitle=${title}`);
+          ' >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-artifact@v4
         with:
           name: web-dist
@@ -40,6 +54,7 @@ jobs:
 
   # ── Create the release exactly once before the matrices start ───────────────
   create-release:
+    needs: build-web
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -50,11 +65,12 @@ jobs:
         run: |
           gh release view "$TAG" 2>/dev/null || \
           gh release create "$TAG" \
-            --title "Game $TAG" \
+            --title "$TITLE $TAG" \
             --notes "See the assets to download this version and install." \
             2>/dev/null || \
           gh release view "$TAG" > /dev/null
         env:
+          TITLE: ${{ needs.build-web.outputs.title }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # ── Desktop (portable bundle) ───────────────────────────────────────────────
@@ -98,7 +114,7 @@ jobs:
         with:
           content-dir: dist
           splash: splash/splash.ts
-          artifact-name: game-${{ matrix.os }}-portable
+          artifact-name: ${{ needs.build-web.outputs.name }}-${{ matrix.os }}-portable
 
       - name: upload to release
         shell: bash
@@ -146,7 +162,7 @@ jobs:
         with:
           content-dir: dist
           splash: splash/splash.ts
-          artifact-name: game-${{ matrix.os }}-steam
+          artifact-name: ${{ needs.build-web.outputs.name }}-${{ matrix.os }}-steam
           steam: "true"
 
       - name: upload to release
@@ -178,7 +194,7 @@ jobs:
         uses: DRincs-Productions/roves-action@v1
         with:
           content-dir: dist
-          artifact-name: game-android
+          artifact-name: ${{ needs.build-web.outputs.name }}-android
           android: "true"
 
       # A bare .apk is what people actually sideload, so upload it instead of the zip
@@ -190,9 +206,10 @@ jobs:
             echo "::error::no .apk found in ${{ steps.android.outputs.bundle-dir }}"
             exit 1
           fi
-          cp "$APK" "game-android-$TAG.apk"
-          gh release upload "$TAG" "game-android-$TAG.apk" --clobber
+          cp "$APK" "$NAME-android-$TAG.apk"
+          gh release upload "$TAG" "$NAME-android-$TAG.apk" --clobber
         env:
+          NAME: ${{ needs.build-web.outputs.name }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # ── Mobile: iOS (Xcode project + unsigned Simulator .app) ───────────────────
@@ -212,7 +229,7 @@ jobs:
         uses: DRincs-Productions/roves-action@v1
         with:
           content-dir: dist
-          artifact-name: game-ios
+          artifact-name: ${{ needs.build-web.outputs.name }}-ios
           ios: "true"
 
       - name: upload to release
