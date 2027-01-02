@@ -63,7 +63,7 @@ export namespace save {
                   })
               )[0] ?? null);
 
-        const autoExitSave = autoExit.peek();
+        const autoExitSave = await autoExit.peek();
         if (
             autoExitSave &&
             (!backendSave || new Date(autoExitSave.date) > new Date(backendSave.date))
@@ -191,50 +191,75 @@ export namespace quickSave {
     }
 }
 
+/** Save id of the auto-exit save: outside the manual (`0`, `1`, ...) and quick-save ids. */
+const AUTO_EXIT_SAVE_ID = -1;
+
 /**
- * The auto-exit save intentionally always stays in localStorage, regardless of the save
- * storage backend used by {@link save}, since it's a same-page fast path read on every
- * route load.
+ * The save made when the game closes or is hidden. It always goes to localStorage first, which is
+ * synchronous: the page may be gone before an asynchronous write is sent. Under Roves it also goes
+ * to the `saves` folder, where a damaged file is recovered from its copy and there is no 5 MB limit.
+ * Reading takes the newer of the two, so one lost or damaged copy costs nothing and a save made
+ * before this had two places still loads.
  */
 export namespace autoExit {
     const AUTO_EXIT_SAVE_LOCAL_STORAGE_KEY = "auto_exit_save";
 
-    /** Snapshots the current game state into localStorage, e.g. before the tab closes/hides. */
+    /** Snapshots the current game state, e.g. before the window or tab closes/hides. */
     export async function add() {
         const data = await create();
-        const jsonString = JSON.stringify(data);
-        if (jsonString) {
-            localStorage.setItem(AUTO_EXIT_SAVE_LOCAL_STORAGE_KEY, jsonString);
+        const usingRoves = isRoves();
+        try {
+            localStorage.setItem(AUTO_EXIT_SAVE_LOCAL_STORAGE_KEY, JSON.stringify(data));
+        } catch (error) {
+            // Usually a save over the localStorage quota.
+            if (!usingRoves) {
+                throw error;
+            }
+        }
+        if (usingRoves) {
+            await roves.writeSave(AUTO_EXIT_SAVE_ID, data);
         }
     }
 
     /** Restores the auto-exit save, if any, and clears it on success. */
     export async function load(): Promise<boolean> {
-        const jsonString = localStorage.getItem(AUTO_EXIT_SAVE_LOCAL_STORAGE_KEY);
-        if (jsonString) {
-            const data: GameSaveData = JSON.parse(jsonString);
-
-            return save
-                .restore(data)
-                .then(() => {
-                    localStorage.removeItem(AUTO_EXIT_SAVE_LOCAL_STORAGE_KEY);
-                    return true;
-                })
-                .catch(() => {
-                    Game.clear();
-                    return false;
-                });
-        } else {
+        const data = await peek();
+        if (!data) {
             return false;
         }
+        try {
+            await save.restore(data);
+        } catch {
+            Game.clear();
+            return false;
+        }
+        localStorage.removeItem(AUTO_EXIT_SAVE_LOCAL_STORAGE_KEY);
+        if (isRoves()) {
+            await roves.deleteSave(AUTO_EXIT_SAVE_ID);
+        }
+        return true;
     }
 
     /** The auto-exit save, if any, without consuming it — used by {@link save.getLast}. */
-    export function peek(): (GameSaveData & { id: number }) | null {
+    export async function peek(): Promise<(GameSaveData & { id: number }) | null> {
+        const local = readLocalStorage();
+        // An unreadable file must not hide the localStorage save.
+        const file = isRoves() ? await roves.getSave(AUTO_EXIT_SAVE_ID).catch(() => null) : null;
+        if (local && file) {
+            return new Date(file.date) > new Date(local.date) ? file : local;
+        }
+        return local ?? file;
+    }
+
+    function readLocalStorage(): (GameSaveData & { id: number }) | null {
         const jsonString = localStorage.getItem(AUTO_EXIT_SAVE_LOCAL_STORAGE_KEY);
         if (!jsonString) {
             return null;
         }
-        return { ...(JSON.parse(jsonString) as GameSaveData), id: -1 };
+        try {
+            return { ...(JSON.parse(jsonString) as GameSaveData), id: AUTO_EXIT_SAVE_ID };
+        } catch {
+            return null;
+        }
     }
 }
